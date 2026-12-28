@@ -4,7 +4,6 @@ import { BarList } from '../BarList'
 import { Budget } from '../Budget'
 import { MoneyInput } from '../MoneyInput'
 import { SpendChart } from '../SpendChart'
-import { TxList } from '../TxList'
 
 export function Spend({ id }: { id: number }) {
   const care = useApi<Summary>(`/customers/${id}/summary`)
@@ -51,10 +50,6 @@ export function Spend({ id }: { id: number }) {
         <section className="card">
           <h2>최근 30일 결제 횟수</h2>
           <SpendChart from={care.data.chartFrom} to={care.data.chartTo} daily={care.data.daily} />
-        </section>
-        <section className="card">
-          <h2>최근 결제</h2>
-          <TxList items={care.data.recent} />
         </section>
       </div>
     </>

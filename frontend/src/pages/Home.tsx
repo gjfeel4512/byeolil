@@ -25,8 +25,8 @@ export function Home({ id }: { id: number }) {
         </section>
       </div>
       <section className="card">
-        <h2>최근 결제</h2>
-        <TxList items={care.data.recent.slice(0, 5)} />
+        <div className="row"><h2>최근 내역</h2><a href="#calendar">달력 보기</a></div>
+        <TxList items={m.recent} />
       </section>
     </>
   )

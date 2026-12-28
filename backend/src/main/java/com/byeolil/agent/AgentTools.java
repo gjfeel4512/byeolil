@@ -1,10 +1,10 @@
 package com.byeolil.agent;
 
-import com.byeolil.domain.CardTx;
 import com.byeolil.domain.SafetyCase;
 import com.byeolil.mapper.CustomerMapper;
-import com.byeolil.mapper.TxMapper;
 import com.byeolil.money.Account;
+import com.byeolil.money.Entry;
+import com.byeolil.money.LedgerService;
 import com.byeolil.money.MoneyService;
 import com.byeolil.web.CustomerController;
 import java.time.LocalDate;
@@ -43,14 +43,14 @@ public class AgentTools {
 
     private final CustomerController api;
     private final CustomerMapper customers;
-    private final TxMapper txs;
+    private final LedgerService ledger;
     private final MoneyService moneyService;
 
-    public AgentTools(CustomerController api, CustomerMapper customers, TxMapper txs,
+    public AgentTools(CustomerController api, CustomerMapper customers, LedgerService ledger,
                       MoneyService moneyService) {
         this.api = api;
         this.customers = customers;
-        this.txs = txs;
+        this.ledger = ledger;
         this.moneyService = moneyService;
     }
 
@@ -104,11 +104,11 @@ public class AgentTools {
     private String spending(long customerId, Object rawDays, LocalDateTime now) {
         int days = rawDays instanceof Number n ? (int) Math.min(90, Math.max(1, n.longValue())) : 30;
         LocalDate from = now.toLocalDate().minusDays(days - 1L);
-        List<CardTx> current = txs.findBetween(customerId, from.atStartOfDay(), now.plusNanos(1));
-        List<CardTx> before = txs.findBetween(customerId, from.minusDays(days).atStartOfDay(), from.atStartOfDay());
+        List<Entry> current = expenses(customerId, from, now.toLocalDate().plusDays(1));
+        List<Entry> before = expenses(customerId, from.minusDays(days), from);
         // 계산은 모두 여기서 끝낸다. 언어 모델에 덧셈을 시키면 틀릴 수 있다.
-        Map<String, Long> byCategory = current.stream().collect(Collectors.groupingBy(CardTx::category,
-                LinkedHashMap::new, Collectors.summingLong(CardTx::amount)));
+        Map<String, Long> byCategory = current.stream().collect(Collectors.groupingBy(Entry::category,
+                LinkedHashMap::new, Collectors.summingLong(Entry::amount)));
         String categories = byCategory.entrySet().stream()
                 .sorted(Map.Entry.comparingByValue(Comparator.reverseOrder())).limit(5)
                 .map(e -> "%s %,d원".formatted(e.getKey(), e.getValue())).collect(Collectors.joining(", "));
@@ -119,7 +119,12 @@ public class AgentTools {
                 days, sum(before), Math.abs(diff), diff > 0 ? "늘었음" : diff < 0 ? "줄었음" : "차이 없음");
     }
 
-    private static long sum(List<CardTx> list) {
-        return list.stream().mapToLong(CardTx::amount).sum();
+    private List<Entry> expenses(long customerId, LocalDate from, LocalDate toExclusive) {
+        return ledger.between(customerId, from.atStartOfDay(), toExclusive.atStartOfDay()).stream()
+                .filter(e -> e.kind() == Entry.Kind.EXPENSE).toList();
+    }
+
+    private static long sum(List<Entry> list) {
+        return list.stream().mapToLong(Entry::amount).sum();
     }
 }

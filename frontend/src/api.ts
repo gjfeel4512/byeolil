@@ -34,11 +34,16 @@ export type Score = {
   byType: Record<string, { detected: number; total: number }>
 }
 
+export type EntryKind = 'EXPENSE' | 'INCOME'
+export type Entry = {
+  source: 'CARD' | 'MANUAL'; id: number; kind: EntryKind; at: string; amount: number; category: string; title: string; memo: string | null
+}
+export type LedgerMonth = { month: string; today: string; expense: number; income: number; entries: Entry[] }
 export type AccountType = 'CHECKING' | 'SAVING' | 'INVEST' | 'LOAN'
 export type Account = { id: number; customerId: number; type: AccountType; name: string; balance: number }
 export type Money = {
   now: string; accounts: Account[]; assets: number; debts: number; net: number; spent: number; previousSpent: number
-  budget: number | null; categories: { name: string; amount: number }[]; months: { month: string; amount: number }[]
+  budget: number | null; categories: { name: string; amount: number }[]; months: { month: string; amount: number }[]; recent: Entry[]
 }
 export type AgentAction = 'CALL_119' | 'CALL_109' | 'HELP' | 'SAFE'
 export type AgentReply = { text: string; actions: AgentAction[]; caseId: number | null }
