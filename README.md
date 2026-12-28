@@ -19,6 +19,28 @@
 휴대폰에서 보려면 `3. 화면`을 끄고 **화면 (휴대폰 접속 허용)** 작업을 실행한 뒤, 같은 Wi-Fi에서 터미널의 `Network` 주소로 접속합니다.
 로그인이 없어 같은 망의 누구나 볼 수 있으니 집 Wi-Fi에서만 쓰세요.
 
+## 실행 (Docker)
+
+Docker Desktop을 켠 뒤 이 폴더에서 실행합니다. 처음에는 가상 데이터까지 자동으로 넣습니다.
+
+```
+docker compose up -d --build   # 켜기: http://localhost:5173
+docker compose down            # 끄기 (데이터는 남음)
+docker compose down -v         # 데이터까지 지우고 처음부터
+```
+
+VS Code로 실행한 서버와 포트(5173)가 같으니 둘 중 하나만 켭니다. 데이터도 서로 따로 저장됩니다.
+
+### 밖에서 휴대폰으로 보기 (Tailscale)
+
+포트는 이 PC에서만 열리고, 같은 Wi-Fi나 인터넷에서는 접속할 수 없습니다. 로그인이 없는 앱이라 Tailscale에 로그인한 내 기기에만 엽니다.
+
+1. PC와 휴대폰에 Tailscale을 설치하고 같은 계정으로 로그인합니다.
+2. PC에서 `tailscale serve --bg --tcp 5173 tcp://localhost:5173`
+3. `tailscale ip -4`로 나온 주소를 써서 휴대폰에서 `http://<주소>:5173`으로 접속합니다. 기기 이름 주소는 외부 도메인 차단에 걸려 열리지 않습니다.
+
+그만 열려면 `tailscale serve --tcp=5173 off`. 인터넷 전체에 공개하는 `tailscale funnel`은 쓰지 마세요.
+
 ## 시연 순서
 
 1. **관리** → `다음 날로` 3번: 김영자 님의 3일째 무소비가 감지됩니다.

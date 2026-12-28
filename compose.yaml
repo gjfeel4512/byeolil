@@ -1,0 +1,38 @@
+name: byeolil
+
+services:
+  backend:
+    build: ./backend
+    environment:
+      SERVER_ADDRESS: 0.0.0.0 # 컨테이너 안에서만 열린다. PC로 포트를 내보내지 않는다
+    volumes:
+      - data:/home/app/.byeolil
+    healthcheck:
+      test: ["CMD", "bash", "-c", "</dev/tcp/127.0.0.1/8080"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+    restart: unless-stopped
+
+  seed:
+    build:
+      context: .
+      dockerfile: ml/Dockerfile
+    network_mode: service:backend # 적재 스크립트가 127.0.0.1:8080을 그대로 쓴다
+    volumes:
+      - data:/state
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:5173:80" # 이 PC에서만 열린다. 휴대폰은 Tailscale을 거쳐 들어온다
+    depends_on:
+      seed:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+volumes:
+  data:
