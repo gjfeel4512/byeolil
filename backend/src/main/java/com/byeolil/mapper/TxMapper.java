@@ -24,9 +24,13 @@ public interface TxMapper {
             """)
     int insertAll(@Param("list") List<CardTx> list);
 
+    /** 가족·연인 카드로 본인이 한 결제도 활동으로 센다. 새 카드로 갈아탔다고 '결제가 끊겼다'고 보지 않기 위해서다. */
     @Select("""
             SELECT external_id, customer_id, occurred_at, amount, category, merchant FROM card_tx
             WHERE customer_id = #{customerId} AND occurred_at >= #{from} AND occurred_at < #{to}
+            UNION ALL
+            SELECT 'shared-' || id, payer_id, paid_at, amount, category, merchant FROM shared_payment
+            WHERE payer_id = #{customerId} AND declined IS NULL AND paid_at >= #{from} AND paid_at < #{to}
             ORDER BY occurred_at
             """)
     List<CardTx> findBetween(@Param("customerId") long customerId, @Param("from") LocalDateTime from,

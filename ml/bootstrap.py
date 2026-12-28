@@ -22,6 +22,8 @@ def wait_backend():
         try:
             urllib.request.urlopen("http://127.0.0.1:8080/api/customers", timeout=3).close()
             return
+        except urllib.error.HTTPError:
+            return  # 로그인하라는 응답이면 이미 켜진 것이다
         except (urllib.error.URLError, OSError):
             if i == 0:
                 print("백엔드가 켜지기를 기다리는 중...", flush=True)
@@ -39,4 +41,5 @@ wait_backend()
 run(PY, "-X", "utf8", ML / "load_data.py")
 run(PY, "-X", "utf8", ML / "detect.py")
 run(PY, "-X", "utf8", ML / "load_assets.py")
+run(PY, "-X", "utf8", ML / "load_members.py")
 print("완료: http://localhost:5173")

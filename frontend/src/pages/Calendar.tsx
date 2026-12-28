@@ -146,8 +146,9 @@ export function Calendar({ id }: { id: number }) {
           <ul className="tx">
             {list.map((e) => (
               <li key={e.source + e.id}>
-                <button className="item" onClick={() => edit(e)} aria-label={`${e.title} ${signed(e)} 수정`}>
-                  <span><b>{e.title}</b><small>{e.source === 'CARD' ? e.at.slice(11, 16) : '직접 적음'} · {e.category}{e.memo && ` · ${e.memo}`}</small></span>
+                <button className="item" disabled={e.source === 'SHARED'} onClick={() => edit(e)}
+                  aria-label={`${e.title} ${signed(e)}${e.source === 'SHARED' ? '' : ' 수정'}`}>
+                  <span><b>{e.title}</b><small>{e.source === 'MANUAL' ? '직접 적음' : e.at.slice(11, 16)} · {e.category}{e.memo && ` · ${e.memo}`}</small></span>
                   <span className="num">{signed(e)}</span>
                 </button>
               </li>

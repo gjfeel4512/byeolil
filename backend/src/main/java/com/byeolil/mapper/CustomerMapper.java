@@ -11,15 +11,16 @@ import org.apache.ibatis.annotations.Update;
 
 public interface CustomerMapper {
 
-    @Select("SELECT * FROM customer ORDER BY id")
+    /** 안부 확인 대상만 돌려준다. 배치와 평가가 이 목록을 쓴다. */
+    @Select("SELECT * FROM customer WHERE monitored ORDER BY id")
     List<Customer> findAll();
 
     @Select("SELECT * FROM customer WHERE id = #{id}")
     Customer find(long id);
 
     @Insert("""
-            INSERT INTO customer (id, name, birth_year, region, phone)
-            VALUES (#{id}, #{name}, #{birthYear}, #{region}, #{phone})
+            INSERT INTO customer (id, name, birth_year, region, phone, monitored)
+            VALUES (#{id}, #{name}, #{birthYear}, #{region}, #{phone}, #{monitored})
             ON CONFLICT DO NOTHING
             """)
     int insert(Customer c);

@@ -1,0 +1,367 @@
+{
+ "password": "byeolil-demo",
+ "members": [
+  {
+   "id": 101,
+   "name": "한지영",
+   "birthYear": 1983,
+   "region": "서울",
+   "phone": "010-0000-0101",
+   "loginId": "parent"
+  },
+  {
+   "id": 102,
+   "name": "한서준",
+   "birthYear": 2012,
+   "region": "서울",
+   "phone": "010-0000-0102",
+   "loginId": "child"
+  },
+  {
+   "id": 103,
+   "name": "오유진",
+   "birthYear": 1996,
+   "region": "서울",
+   "phone": "010-0000-0103",
+   "loginId": "yujin"
+  },
+  {
+   "id": 104,
+   "name": "신재민",
+   "birthYear": 1995,
+   "region": "서울",
+   "phone": "010-0000-0104",
+   "loginId": "jaemin"
+  }
+ ],
+ "logins": [
+  {
+   "loginId": "user1",
+   "customerId": 1
+  },
+  {
+   "loginId": "user2",
+   "customerId": 2
+  },
+  {
+   "loginId": "user3",
+   "customerId": 3
+  },
+  {
+   "loginId": "user4",
+   "customerId": 4
+  },
+  {
+   "loginId": "user5",
+   "customerId": 5
+  },
+  {
+   "loginId": "user6",
+   "customerId": 6
+  },
+  {
+   "loginId": "user7",
+   "customerId": 7
+  },
+  {
+   "loginId": "user8",
+   "customerId": 8
+  },
+  {
+   "loginId": "user9",
+   "customerId": 9
+  },
+  {
+   "loginId": "user10",
+   "customerId": 10
+  },
+  {
+   "loginId": "user11",
+   "customerId": 11
+  },
+  {
+   "loginId": "user12",
+   "customerId": 12
+  },
+  {
+   "loginId": "user13",
+   "customerId": 13
+  },
+  {
+   "loginId": "user14",
+   "customerId": 14
+  },
+  {
+   "loginId": "user15",
+   "customerId": 15
+  },
+  {
+   "loginId": "user16",
+   "customerId": 16
+  },
+  {
+   "loginId": "user17",
+   "customerId": 17
+  },
+  {
+   "loginId": "user18",
+   "customerId": 18
+  },
+  {
+   "loginId": "user19",
+   "customerId": 19
+  },
+  {
+   "loginId": "user20",
+   "customerId": 20
+  },
+  {
+   "loginId": "user21",
+   "customerId": 21
+  },
+  {
+   "loginId": "user22",
+   "customerId": 22
+  },
+  {
+   "loginId": "user23",
+   "customerId": 23
+  },
+  {
+   "loginId": "user24",
+   "customerId": 24
+  },
+  {
+   "loginId": "user25",
+   "customerId": 25
+  },
+  {
+   "loginId": "user26",
+   "customerId": 26
+  },
+  {
+   "loginId": "user27",
+   "customerId": 27
+  },
+  {
+   "loginId": "user28",
+   "customerId": 28
+  },
+  {
+   "loginId": "user29",
+   "customerId": 29
+  },
+  {
+   "loginId": "user30",
+   "customerId": 30
+  },
+  {
+   "loginId": "user31",
+   "customerId": 31
+  },
+  {
+   "loginId": "user32",
+   "customerId": 32
+  },
+  {
+   "loginId": "user33",
+   "customerId": 33
+  },
+  {
+   "loginId": "user34",
+   "customerId": 34
+  },
+  {
+   "loginId": "user35",
+   "customerId": 35
+  },
+  {
+   "loginId": "user36",
+   "customerId": 36
+  },
+  {
+   "loginId": "user37",
+   "customerId": 37
+  },
+  {
+   "loginId": "user38",
+   "customerId": 38
+  },
+  {
+   "loginId": "user39",
+   "customerId": 39
+  },
+  {
+   "loginId": "user40",
+   "customerId": 40
+  },
+  {
+   "loginId": "user41",
+   "customerId": 41
+  },
+  {
+   "loginId": "user42",
+   "customerId": 42
+  },
+  {
+   "loginId": "user43",
+   "customerId": 43
+  },
+  {
+   "loginId": "user44",
+   "customerId": 44
+  },
+  {
+   "loginId": "user45",
+   "customerId": 45
+  },
+  {
+   "loginId": "user46",
+   "customerId": 46
+  },
+  {
+   "loginId": "user47",
+   "customerId": 47
+  },
+  {
+   "loginId": "user48",
+   "customerId": 48
+  },
+  {
+   "loginId": "user49",
+   "customerId": 49
+  },
+  {
+   "loginId": "user50",
+   "customerId": 50
+  },
+  {
+   "loginId": "user51",
+   "customerId": 51
+  },
+  {
+   "loginId": "user52",
+   "customerId": 52
+  },
+  {
+   "loginId": "user53",
+   "customerId": 53
+  },
+  {
+   "loginId": "user54",
+   "customerId": 54
+  },
+  {
+   "loginId": "user55",
+   "customerId": 55
+  },
+  {
+   "loginId": "user56",
+   "customerId": 56
+  },
+  {
+   "loginId": "user57",
+   "customerId": 57
+  },
+  {
+   "loginId": "user58",
+   "customerId": 58
+  },
+  {
+   "loginId": "user59",
+   "customerId": 59
+  },
+  {
+   "loginId": "user60",
+   "customerId": 60
+  }
+ ],
+ "cards": [
+  {
+   "kind": "FAMILY",
+   "ownerId": 101,
+   "partnerId": 102,
+   "monthlyLimit": 100000,
+   "payments": [
+    {
+     "payerId": 102,
+     "at": "2026-11-03T16:20:00",
+     "amount": 4500,
+     "category": "편의점",
+     "merchant": "바로편의점"
+    },
+    {
+     "payerId": 102,
+     "at": "2026-11-09T17:05:00",
+     "amount": 12000,
+     "category": "식당",
+     "merchant": "골목분식"
+    },
+    {
+     "payerId": 102,
+     "at": "2026-11-16T15:40:00",
+     "amount": 18000,
+     "category": "기타",
+     "merchant": "한빛서점"
+    },
+    {
+     "payerId": 102,
+     "at": "2026-11-20T08:10:00",
+     "amount": 10000,
+     "category": "교통",
+     "merchant": "교통카드 충전"
+    },
+    {
+     "payerId": 102,
+     "at": "2026-11-26T18:30:00",
+     "amount": 6500,
+     "category": "식당",
+     "merchant": "골목분식"
+    }
+   ]
+  },
+  {
+   "kind": "COUPLE",
+   "ownerId": 103,
+   "partnerId": 104,
+   "monthlyLimit": null,
+   "payments": [
+    {
+     "payerId": 103,
+     "at": "2026-11-07T19:10:00",
+     "amount": 48000,
+     "category": "식당",
+     "merchant": "달빛파스타"
+    },
+    {
+     "payerId": 104,
+     "at": "2026-11-08T14:00:00",
+     "amount": 13000,
+     "category": "카페",
+     "merchant": "온도커피"
+    },
+    {
+     "payerId": 103,
+     "at": "2026-11-15T18:20:00",
+     "amount": 30000,
+     "category": "선물/모임",
+     "merchant": "별빛영화관"
+    },
+    {
+     "payerId": 104,
+     "at": "2026-11-22T12:40:00",
+     "amount": 35000,
+     "category": "식당",
+     "merchant": "바다횟집"
+    },
+    {
+     "payerId": 103,
+     "at": "2026-11-27T20:15:00",
+     "amount": 16000,
+     "category": "카페",
+     "merchant": "온도커피"
+    }
+   ]
+  }
+ ]
+}

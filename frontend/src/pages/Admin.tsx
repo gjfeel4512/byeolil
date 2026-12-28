@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { api, useAction, useApi, type AdminStatus, type BatchRun, type Customer, type SafetyCase, type Score } from '../api'
+import { AgentLogs } from './AgentLogs'
 import { CODE, day, dayTime, LABEL_TYPE, percent, STATUS } from '../format'
 
 const ROWS: [string, string, (s: Score) => string][] = [
@@ -11,7 +12,8 @@ const ROWS: [string, string, (s: Score) => string][] = [
   ['오탐', '1인당 30일 기준', (s) => `${s.falseAlertsPer30Days.toFixed(1)}회`],
 ]
 
-export function Admin({ customers, id, onSelect }: { customers: Customer[]; id: number; onSelect: (id: number) => void }) {
+export function Admin() {
+  const customers = useApi<Customer[]>('/customers').data ?? []
   const status = useApi<AdminStatus>('/admin/status')
   const cases = useApi<SafetyCase[]>('/admin/cases')
   const scores = useApi<Score[]>('/admin/evaluation')
@@ -41,15 +43,6 @@ export function Admin({ customers, id, onSelect }: { customers: Customer[]; id: 
     <>
       <h1>시연 관리</h1>
       <section className="card">
-        <h2>사용자 화면으로 볼 사람</h2>
-        <div className="actions">
-          <select aria-label="사용자 선택" value={id} onChange={(e) => onSelect(Number(e.target.value))}>
-            {customers.map((c) => <option key={c.id} value={c.id}>{c.name} ({c.birthYear}년생)</option>)}
-          </select>
-          <a className="button" href="#home">사용자 화면 열기</a>
-        </div>
-      </section>
-      <section className="card">
         <h2>시연 시계</h2>
         <p className="clock">{dayTime(s.now)}</p>
         <p className="note">가상 데이터는 {day(s.dataEnd)}까지 있습니다. 매일 아침 8시에 전날 배치가 돕니다.</p>
@@ -76,13 +69,11 @@ export function Admin({ customers, id, onSelect }: { customers: Customer[]; id: 
         <section className="card">
           <h2>확인 요청 현황</h2>
           {cases.data?.length === 0 && <p className="note">아직 없습니다. ‘다음 날로’를 눌러 보세요.</p>}
-          <ul className="cases">
+          <ul className="tx cases">
             {cases.data?.map((c) => (
               <li key={c.id}>
-                <a href="#care" onClick={() => onSelect(c.customerId)}>
-                  <span><b>{name(c.customerId)}</b><small>{CODE[c.code]} · {dayTime(c.openedAt)}</small></span>
-                  <span className={`badge ${STATUS[c.status].tone}`}>{STATUS[c.status].label}</span>
-                </a>
+                <span><b>{name(c.customerId)}</b><small>{CODE[c.code]} · {dayTime(c.openedAt)}</small></span>
+                <span className={`badge ${STATUS[c.status].tone}`}>{STATUS[c.status].label}</span>
               </li>
             ))}
           </ul>
@@ -116,6 +107,7 @@ export function Admin({ customers, id, onSelect }: { customers: Customer[]; id: 
           <p className="note">ML은 Isolation Forest이며 비교용입니다. 실제 확인 요청은 이유를 설명할 수 있는 규칙으로만 보냅니다.</p>
         </section>
       </div>
+      <AgentLogs />
     </>
   )
 }

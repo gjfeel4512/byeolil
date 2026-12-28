@@ -29,6 +29,20 @@ class LocalRequestFilterTest {
     }
 
     @Test
+    void HTTP_접속처럼_Sec_Fetch가_없어도_다른_출처의_요청은_막는다() throws Exception {
+        for (var c : java.util.Map.of("http://100.1.2.3:5173", 200, "http://evil.example", 403,
+                "http://100.1.2.3:9999", 403, "null", 403).entrySet()) {
+            var req = new MockHttpServletRequest("POST", "/api/login");
+            req.setServerName("100.1.2.3");
+            req.addHeader("Host", "100.1.2.3:5173");
+            req.addHeader("Origin", c.getKey());
+            var res = new MockHttpServletResponse();
+            new LocalRequestFilter().doFilter(req, res, new MockFilterChain());
+            assertThat(res.getStatus()).as(c.getKey()).isEqualTo(c.getValue());
+        }
+    }
+
+    @Test
     void 다른_사이트의_요청과_외부_도메인은_막는다() throws Exception {
         assertThat(status("localhost", "cross-site")).isEqualTo(403);
         assertThat(status("evil.example", "same-origin")).isEqualTo(403);

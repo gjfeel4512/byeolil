@@ -109,16 +109,18 @@ public class CustomerController {
         dispatcher.dispatch(simulation.now());
     }
 
-    @PostMapping("/cases/{id}/safe")
+    @PostMapping("/customers/{customerId}/cases/{id}/safe")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void safe(@PathVariable long id) {
+    public void safe(@PathVariable long customerId, @PathVariable long id) {
+        requireOwn(customerId, id);
         caseService.confirmSafe(id, simulation.now());
         dispatcher.dispatch(simulation.now());
     }
 
-    @PostMapping("/cases/{id}/ack")
+    @PostMapping("/customers/{customerId}/cases/{id}/ack")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void acknowledge(@PathVariable long id) {
+    public void acknowledge(@PathVariable long customerId, @PathVariable long id) {
+        requireOwn(customerId, id);
         caseService.acknowledge(id, simulation.now());
     }
 
@@ -163,6 +165,13 @@ public class CustomerController {
             throw ApiException.conflict("보호자는 최소 1명이 있어야 합니다.");
         }
         customers.deleteGuardian(id, guardianId);
+    }
+
+    private void requireOwn(long customerId, long caseId) {
+        SafetyCase c = cases.find(caseId);
+        if (c == null || c.customerId() != customerId) {
+            throw ApiException.notFound("확인 요청을 찾을 수 없습니다.");
+        }
     }
 
     private Customer require(long id) {

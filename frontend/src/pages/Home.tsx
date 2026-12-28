@@ -12,7 +12,7 @@ export function Home({ id }: { id: number }) {
   const m = money.data
   return (
     <>
-      <CareCard data={care.data} reload={care.reload} />
+      {care.data.customer.monitored && <CareCard data={care.data} reload={care.reload} />}
       <div className="columns">
         <section className="card">
           <div className="row"><h2>내 순자산</h2><a href="#assets">자산 보기</a></div>

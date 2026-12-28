@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-export type Customer = { id: number; name: string; birthYear: number; region: string; phone: string }
+export type Customer = { id: number; name: string; birthYear: number; region: string; phone: string; monitored: boolean }
+/** customer가 null이면 관리자다. */
+export type Me = { loginId: string; customer: Customer | null }
 export type Guardian = { id: number; customerId: number; name: string; relation: string; phone: string }
 export type Tx = { externalId: string; occurredAt: string; amount: number; category: string; merchant: string }
 export type Daily = { spendDate: string; txCount: number; amount: number }
@@ -36,7 +38,7 @@ export type Score = {
 
 export type EntryKind = 'EXPENSE' | 'INCOME'
 export type Entry = {
-  source: 'CARD' | 'MANUAL'; id: number; kind: EntryKind; at: string; amount: number; category: string; title: string; memo: string | null
+  source: 'CARD' | 'MANUAL' | 'SHARED'; id: number; kind: EntryKind; at: string; amount: number; category: string; title: string; memo: string | null
 }
 export type LedgerMonth = { month: string; today: string; expense: number; income: number; entries: Entry[] }
 export type AccountType = 'CHECKING' | 'SAVING' | 'INVEST' | 'LOAN'
@@ -45,22 +47,47 @@ export type Money = {
   now: string; accounts: Account[]; assets: number; debts: number; net: number; spent: number; previousSpent: number
   budget: number | null; categories: { name: string; amount: number }[]; months: { month: string; amount: number }[]; recent: Entry[]
 }
+export type Route = 'CRISIS' | 'EMERGENCY' | 'MEDICAL' | 'INVEST' | 'SHORT' | 'MODEL' | 'FAILED'
+export type AgentLogs = {
+  stats: { route: Route; count: number; avgMillis: number }[]
+  rows: { id: number; conversation: string; askedAt: string; question: string; answer: string; route: Route; tools: string; actions: string; millis: number }[]
+}
+export type CardKind = 'FAMILY' | 'COUPLE'
+export type SharedCard = {
+  id: number; kind: CardKind; status: 'PENDING' | 'ACTIVE'; owner: boolean; other: string; grownUp: boolean
+  suspended: boolean; monthlyLimit: number | null; spent: number
+  payments: {
+    id: number; paidAt: string; amount: number; category: string; merchant: string; declined: string | null
+    settled: boolean; payer: string; mine: boolean
+  }[]
+  events: { at: string; actor: string; message: string }[]
+  settlement: { amount: number; receive: boolean; count: number } | null
+}
+export type CardOverview = { minor: boolean; cards: SharedCard[] }
 export type AgentAction = 'CALL_119' | 'CALL_109' | 'HELP' | 'SAFE'
 export type AgentReply = { text: string; actions: AgentAction[]; caseId: number | null }
 
+/** 로그인이 풀렸을 때 App에 알리는 이벤트 */
+export const SIGNED_OUT = 'signed-out'
+
+export const login = (username: string, password: string) =>
+  api('/login', 'POST', new URLSearchParams({ username, password }))
+
 export async function api<T = void>(path: string, method = 'GET', body?: unknown): Promise<T> {
+  const form = body instanceof URLSearchParams
   let res: Response
   try {
     res = await fetch('/api' + path, {
       method,
-      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      headers: body === undefined || form ? undefined : { 'Content-Type': 'application/json' },
+      body: body === undefined ? undefined : form ? body : JSON.stringify(body),
     })
   } catch {
     throw new Error('서버에 연결할 수 없습니다.')
   }
   const text = await res.text()
   if (!res.ok) {
+    if (res.status === 401 && path !== '/login') dispatchEvent(new Event(SIGNED_OUT))
     let detail: string | undefined
     try {
       detail = JSON.parse(text).detail

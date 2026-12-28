@@ -43,7 +43,7 @@ export function History({ id }: { id: number }) {
           )}
           {info.status === 'GUARDIAN_NOTIFIED' && (
             <button className="primary" disabled={action.busy}
-              onClick={() => action.run(() => api(`/cases/${info.id}/ack`, 'POST'))}>
+              onClick={() => action.run(() => api(`/customers/${id}/cases/${info.id}/ack`, 'POST'))}>
               보호자: 안부를 확인했어요
             </button>
           )}

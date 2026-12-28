@@ -51,14 +51,22 @@ public class AgentService {
     /** 이보다 짧은 부탁이나 안부 대답은 뜻이 분명하므로 모델을 거치지 않고 정해진 말로 답한다. */
     private static final int SHORT = 14;
 
+    /** 답을 만드는 동안 지나온 길. 분석용으로 저장한다. */
+    private static final class Trace {
+        private Route route = Route.MODEL;
+        private final List<String> tools = new ArrayList<>();
+    }
+
     private final ChatModel model;
+    private final AgentLog agentLog;
     private final AgentTools tools;
     private final CustomerMapper customers;
     private final CaseMapper cases;
     private final SimulationService simulation;
 
     public AgentService(ChatModel model, AgentTools tools, CustomerMapper customers, CaseMapper cases,
-                        SimulationService simulation) {
+                        SimulationService simulation, AgentLog agentLog) {
+        this.agentLog = agentLog;
         this.model = model;
         this.tools = tools;
         this.customers = customers;
@@ -66,30 +74,45 @@ public class AgentService {
         this.simulation = simulation;
     }
 
-    public Reply reply(long customerId, List<Turn> turns) {
+    public Reply reply(long customerId, String conversation, List<Turn> turns) {
         Customer customer = customers.find(customerId);
         if (customer == null) {
             throw ApiException.notFound("고객을 찾을 수 없습니다.");
         }
+        Trace trace = new Trace();
+        long start = System.nanoTime();
+        Reply reply = answer(customer, turns, trace);
+        agentLog.save(customer, conversation, turns.get(turns.size() - 1).content(), reply, trace.route,
+                trace.tools.stream().limit(10).toList(),
+                (System.nanoTime() - start) / 1_000_000);
+        return reply;
+    }
+
+    private Reply answer(Customer customer, List<Turn> turns, Trace trace) {
+        long customerId = customer.id();
         String last = turns.get(turns.size() - 1).content();
         SafetyCase active = cases.findActive(customerId);
         Long caseId = active == null ? null : active.id();
 
         if (CRISIS.matcher(last).find()) {
+            trace.route = Route.CRISIS;
             return new Reply("많이 힘드셨겠어요. 혼자 견디지 않으셔도 돼요. 109(자살예방 상담전화)는 24시간 이야기를 들어줘요. "
                     + "지금 위험하다면 119에 바로 전화해 주세요.",
                     EnumSet.of(Action.CALL_109, Action.CALL_119, Action.HELP), caseId);
         }
         if (EMERGENCY.matcher(last).find()) {
+            trace.route = Route.EMERGENCY;
             return new Reply("위급하면 지금 바로 119에 전화하세요. 아래 버튼으로 보호자에게도 알릴 수 있어요.",
                     EnumSet.of(Action.CALL_119, Action.HELP), caseId);
         }
 
         if (MEDICAL.matcher(last).find()) {
+            trace.route = Route.MEDICAL;
             return new Reply("몸이 불편하시면 병원이나 약국에 물어보시는 게 가장 안전해요. 많이 아프시면 보호자에게 알리거나 119에 전화해 주세요.",
                     EnumSet.of(Action.HELP), caseId);
         }
         if (INVEST.matcher(last).find()) {
+            trace.route = Route.INVEST;
             return new Reply("어디에 투자할지는 제가 권해 드릴 수 없어요. 대신 지금 자산과 소비는 언제든 알려 드릴게요.",
                     EnumSet.noneOf(Action.class), caseId);
         }
@@ -102,16 +125,19 @@ public class AgentService {
         }
         boolean plain = last.strip().length() <= SHORT && !last.contains("?");
         if (plain && actions.contains(Action.HELP)) {
+            trace.route = Route.SHORT;
             return new Reply("아래 버튼을 누르면 보호자에게 바로 알려요. 위급하면 119에 먼저 전화하세요.", actions, caseId);
         }
         if (plain && SAFE.matcher(last).find()) {
+            trace.route = Route.SHORT;
             return new Reply(active == null ? "다행이에요! 오늘도 편안한 하루 보내세요."
                     : "다행이에요! 아래 버튼을 눌러 주시면 안부 확인을 마칠게요.", actions, caseId);
         }
         String text;
         try {
-            text = converse(customer, turns, active != null, actions);
+            text = converse(customer, turns, active != null, actions, trace.tools);
         } catch (RuntimeException e) {
+            trace.route = Route.FAILED;
             log.warn("별이 응답 실패: {}", e.toString());
             text = actions.isEmpty() ? "지금은 제가 대답하기 어려워요. 잠시 뒤에 다시 말을 걸어 주세요."
                     : "아래 버튼을 눌러 주세요.";
@@ -119,7 +145,8 @@ public class AgentService {
         return new Reply(text, actions, caseId);
     }
 
-    private String converse(Customer customer, List<Turn> turns, boolean hasCase, Set<Action> actions) {
+    private String converse(Customer customer, List<Turn> turns, boolean hasCase, Set<Action> actions,
+                            List<String> used) {
         LocalDateTime now = simulation.now();
         List<Map<String, Object>> messages = new ArrayList<>();
         messages.add(Map.of("role", "system", "content", prompt(customer, now)));
@@ -134,6 +161,7 @@ public class AgentService {
             for (Object call : calls) {
                 Map<?, ?> function = (Map<?, ?>) ((Map<?, ?>) call).get("function");
                 String name = String.valueOf(function.get("name"));
+                used.add(name.length() > 40 ? name.substring(0, 40) : name);
                 Map<?, ?> args = function.get("arguments") instanceof Map<?, ?> m ? m : Map.of();
                 if (name.equals(AgentTools.PROPOSE_HELP)) {
                     actions.add(Action.HELP);

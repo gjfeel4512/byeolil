@@ -30,7 +30,7 @@ export function CareCard({ data, reload }: { data: Summary; reload: () => Promis
       <div className="hero-actions">
         {c && (
           <button className="big safe" disabled={action.busy}
-            onClick={() => action.run(() => api(`/cases/${c.id}/safe`, 'POST'))}>별일 없어요</button>
+            onClick={() => action.run(() => api(`/customers/${customer.id}/cases/${c.id}/safe`, 'POST'))}>별일 없어요</button>
         )}
         {!notified && !askHelp && (
           <button className={c ? 'big help' : undefined} disabled={action.busy} onClick={() => setAskHelp(true)}>도움이 필요해요</button>

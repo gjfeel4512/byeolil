@@ -1,6 +1,8 @@
 """2단계: 생성한 데이터를 수집 API로 적재하고, 과거 구간의 집계·규칙 탐지를 실행한다."""
+import base64
 import csv
 import json
+import os
 import sys
 import urllib.error
 import urllib.request
@@ -8,10 +10,12 @@ from pathlib import Path
 
 DATA = Path(__file__).resolve().parent.parent / "data"
 API = "http://127.0.0.1:8080/api/ingest"
+_LOGIN = f"admin:{os.environ.get('BYEOLIL_ADMIN_PASSWORD') or 'byeolil-admin'}"
+HEADERS = {"Content-Type": "application/json", "Authorization": "Basic " + base64.b64encode(_LOGIN.encode()).decode()}
 
 
 def post(path, body):
-    req = urllib.request.Request(API + path, json.dumps(body).encode(), {"Content-Type": "application/json"})
+    req = urllib.request.Request(API + path, json.dumps(body).encode(), HEADERS)
     try:
         with urllib.request.urlopen(req, timeout=120) as r:
             raw = r.read()

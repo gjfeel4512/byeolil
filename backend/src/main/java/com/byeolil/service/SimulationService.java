@@ -2,6 +2,7 @@ package com.byeolil.service;
 
 import com.byeolil.domain.AppState;
 import com.byeolil.domain.BatchRun;
+import com.byeolil.mapper.CardMapper;
 import com.byeolil.mapper.CaseMapper;
 import com.byeolil.mapper.DetectionMapper;
 import com.byeolil.mapper.SystemMapper;
@@ -22,16 +23,18 @@ public class SimulationService {
     private static final LocalTime BATCH_TIME = LocalTime.of(8, 0);
     private final SystemMapper system;
     private final CaseMapper caseMapper;
+    private final CardMapper cards;
     private final DetectionMapper detections;
     private final CaseService cases;
     private final NotificationDispatcher dispatcher;
     private final DailyBatch batch;
     private final TransactionTemplate tx;
 
-    public SimulationService(SystemMapper system, CaseMapper caseMapper, DetectionMapper detections, CaseService cases,
+    public SimulationService(SystemMapper system, CaseMapper caseMapper, CardMapper cards, DetectionMapper detections, CaseService cases,
                              NotificationDispatcher dispatcher, DailyBatch batch, TransactionTemplate tx) {
         this.system = system;
         this.caseMapper = caseMapper;
+        this.cards = cards;
         this.detections = detections;
         this.cases = cases;
         this.dispatcher = dispatcher;
@@ -87,7 +90,11 @@ public class SimulationService {
             LocalDate from = s.evalEnd().plusDays(1);
             detections.deleteRange("RULE", from, s.dataEnd());
             system.deleteBatchFrom(from);
-            system.setClock(batchTime(s.evalEnd()));
+            LocalDateTime start = batchTime(s.evalEnd());
+            // 시연하면서 한 결제를 지운다. 남겨 두면 되돌린 시계에서 '미래의 결제'가 된다
+            cards.deletePaymentsFrom(start);
+            cards.deleteEventsFrom(start);
+            system.setClock(start);
         });
     }
 

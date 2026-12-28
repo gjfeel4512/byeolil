@@ -10,4 +10,8 @@ if [ ! -f /state/.assets ]; then
   python ml/load_assets.py
   touch /state/.assets
 fi
+if [ ! -f /state/.members ]; then
+  python ml/load_members.py
+  touch /state/.members
+fi
 echo "데이터 준비 완료"

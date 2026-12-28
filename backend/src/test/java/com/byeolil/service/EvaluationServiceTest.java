@@ -19,7 +19,7 @@ class EvaluationServiceTest {
         var found = List.of(2, 0, 4, 3).stream().filter(i -> i != 2)
                 .map(i -> new Detection(1, d.plusDays(i), "RULE", "GAP", 1, "")).toList();
         var s = EvaluationService.score("RULE", found, labels,
-                List.of(new Customer(1, "", 0, "", ""), new Customer(2, "", 0, "", "")), d, d.plusDays(9));
+                List.of(new Customer(1, "", 0, "", "", true), new Customer(2, "", 0, "", "", true)), d, d.plusDays(9));
         assertThat(List.of(s.tp(), s.fp(), s.fn())).containsExactly(2, 1, 3);
         assertThat(s.precision()).isEqualTo(2 / 3.0);
         assertThat(s.recall()).isEqualTo(0.4);

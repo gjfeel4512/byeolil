@@ -12,6 +12,7 @@ import org.apache.ibatis.annotations.Update;
 
 public interface LedgerMapper {
 
+    /** 가족 카드는 결제한 사람에게 전부, 연인 카드는 두 사람에게 반씩 잡힌다. 홀수면 결제한 사람이 1원 더 낸다. */
     @Select("""
             SELECT 'CARD' AS source, t.id AS id, 'EXPENSE' AS kind, t.occurred_at AS at, t.amount AS amount,
                    COALESCE(n.category, t.category) AS category, t.merchant AS title, n.memo AS memo
@@ -22,6 +23,15 @@ public interface LedgerMapper {
             FROM ledger_entry e
             WHERE e.customer_id = #{customerId} AND CAST(e.entry_date AS TIMESTAMP) >= #{from}
               AND CAST(e.entry_date AS TIMESTAMP) < #{to}
+            UNION ALL
+            SELECT 'SHARED', p.id, 'EXPENSE', p.paid_at,
+                   CASE WHEN c.kind = 'FAMILY' THEN p.amount
+                        WHEN p.payer_id = #{customerId} THEN p.amount - p.amount / 2 ELSE p.amount / 2 END,
+                   p.category, p.merchant, CASE WHEN c.kind = 'FAMILY' THEN '가족 카드' ELSE '연인 카드 반반' END
+            FROM shared_payment p JOIN shared_card c ON c.id = p.card_id
+            WHERE p.declined IS NULL AND p.paid_at >= #{from} AND p.paid_at < #{to}
+              AND (p.payer_id = #{customerId}
+                   OR (c.kind = 'COUPLE' AND p.amount > 1 AND #{customerId} IN (c.owner_id, c.partner_id)))
             ORDER BY at DESC, source, id DESC
             """)
     List<Entry> between(@Param("customerId") long customerId, @Param("from") LocalDateTime from,

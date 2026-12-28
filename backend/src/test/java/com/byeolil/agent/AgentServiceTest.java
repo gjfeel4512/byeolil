@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.byeolil.agent.AgentService.Action;
 import com.byeolil.agent.AgentService.Turn;
 import com.byeolil.domain.CaseStatus;
+import com.byeolil.mapper.AgentLogMapper;
 import com.byeolil.mapper.CaseMapper;
 import com.byeolil.mapper.CustomerMapper;
 import com.byeolil.service.CaseService;
@@ -37,6 +38,8 @@ class AgentServiceTest {
     @Autowired CaseMapper cases;
     @Autowired CaseService caseService;
     @Autowired SimulationService simulation;
+    @Autowired AgentLog agentLog;
+    @Autowired AgentLogMapper logs;
     private final List<Map<String, Object>> seen = new ArrayList<>();
 
     @BeforeEach
@@ -63,7 +66,7 @@ class AgentServiceTest {
             }
             return queue.size() == 1 ? queue.get(0) : queue.remove(0);
         };
-        return new AgentService(fake, tools, customers, cases, simulation).reply(1, List.of(new Turn("user", text)));
+        return new AgentService(fake, tools, customers, cases, simulation, agentLog).reply(1, "c0ffee00", List.of(new Turn("user", text)));
     }
 
     private static Map<String, Object> say(String text) {
@@ -129,6 +132,25 @@ class AgentServiceTest {
     void 모델_답에서_한자와_없는_버튼_안내를_지운다() {
         assertThat(ask("보호자가 누구야?", say("김민수叔叔(자녀)예요. 버튼을 눌러 주세요.")).text()).isEqualTo("김민수(자녀)예요.");
         assertThat(ask("음", say("버튼을 눌러 주세요.")).text()).contains("잠시 뒤에");
+    }
+
+    @Test
+    void 질문과_답을_경로와_도구까지_남기고_번호는_가리며_본인이_지울_수_있다() {
+        logs.deleteByCustomer(1);
+        ask("내 번호 010-1234-5678인데 1,234,567,890원 있어?", call("get_money", Map.of()), say("그래요"));
+        ask("살려줘");
+        ask("안녕");
+        var rows = logs.find(null, 10);
+        assertThat(rows).extracting("route").containsExactly(Route.FAILED, Route.EMERGENCY, Route.MODEL);
+        assertThat(rows.get(2).question()).isEqualTo("내 번호 [번호]인데 1,234,567,890원 있어?");
+        assertThat(rows.get(2).answer()).isEqualTo("그래요");
+        assertThat(rows.get(2).tools()).isEqualTo("get_money");
+        assertThat(rows.get(1).actions()).isEqualTo("CALL_119 HELP");
+        assertThat(logs.find(Route.EMERGENCY, 10)).hasSize(1);
+        assertThat(logs.stats()).hasSize(3);
+        assertThat(AgentLog.mask("김민수님과 김영자", List.of("김민수", "김영자"))).isEqualTo("[이름]님과 [이름]");
+        logs.deleteByCustomer(1);
+        assertThat(logs.find(null, 10)).isEmpty();
     }
 
     @Test

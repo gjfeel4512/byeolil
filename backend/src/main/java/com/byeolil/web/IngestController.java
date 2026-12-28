@@ -1,13 +1,18 @@
 package com.byeolil.web;
 
+import com.byeolil.card.CardService;
+import com.byeolil.card.Payment;
+import com.byeolil.card.SharedCard;
 import com.byeolil.domain.AppState;
 import com.byeolil.domain.CardTx;
 import com.byeolil.domain.Customer;
 import com.byeolil.domain.Detection;
 import com.byeolil.domain.Guardian;
 import com.byeolil.domain.Label;
+import com.byeolil.mapper.CardMapper;
 import com.byeolil.mapper.CustomerMapper;
 import com.byeolil.mapper.DetectionMapper;
+import com.byeolil.mapper.MemberMapper;
 import com.byeolil.mapper.MoneyMapper;
 import com.byeolil.mapper.SystemMapper;
 import com.byeolil.mapper.TxMapper;
@@ -24,6 +29,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -70,6 +76,26 @@ public class IngestController {
     public record AssetsIn(List<AccountIn> accounts, List<BudgetIn> budgets) {
     }
 
+    public record MemberIn(long id, String name, int birthYear, String region, String phone, String loginId) {
+    }
+
+    public record LoginIn(String loginId, long customerId) {
+    }
+
+    public record PaymentIn(long payerId, LocalDateTime at, long amount, String category, String merchant) {
+    }
+
+    public record CardIn(SharedCard.Kind kind, long ownerId, long partnerId, Long monthlyLimit,
+                         List<PaymentIn> payments) {
+    }
+
+    /** members는 안부 확인 대상이 아닌 새 회원, logins는 이미 있는 고객의 로그인 아이디다. */
+    public record MembersIn(String password, List<MemberIn> members, List<LoginIn> logins, List<CardIn> cards) {
+    }
+
+    private final MemberMapper members;
+    private final CardMapper cards;
+    private final PasswordEncoder encoder;
     private final CustomerMapper customers;
     private final MoneyMapper money;
     private final TxMapper txs;
@@ -79,7 +105,11 @@ public class IngestController {
     private final SimulationService simulation;
 
     public IngestController(CustomerMapper customers, TxMapper txs, DetectionMapper detections, SystemMapper system,
-                            DailyBatch batch, SimulationService simulation, MoneyMapper money) {
+                            DailyBatch batch, SimulationService simulation, MoneyMapper money,
+                            MemberMapper members, CardMapper cards, PasswordEncoder encoder) {
+        this.members = members;
+        this.cards = cards;
+        this.encoder = encoder;
         this.money = money;
         this.customers = customers;
         this.txs = txs;
@@ -94,7 +124,7 @@ public class IngestController {
     public Map<String, Integer> customers(@RequestBody List<CustomerIn> list) {
         int inserted = 0;
         for (CustomerIn c : list) {
-            if (customers.insert(new Customer(c.id(), c.name(), c.birthYear(), c.region(), c.phone())) == 1) {
+            if (customers.insert(new Customer(c.id(), c.name(), c.birthYear(), c.region(), c.phone(), true)) == 1) {
                 c.guardians().forEach(g ->
                         customers.insertGuardian(new Guardian(0, c.id(), g.name(), g.relation(), g.phone())));
                 inserted++;
@@ -125,6 +155,32 @@ public class IngestController {
                 new Account(0, a.customerId(), a.type(), a.name(), a.balance()))).sum();
         int budgets = in.budgets().stream().mapToInt(b -> money.insertBudget(b.customerId(), b.amount())).sum();
         return Map.of("accounts", accounts, "budgets", budgets);
+    }
+
+    /** 시연용 로그인 계정과 가족·연인 카드. 이미 있으면 건너뛴다. */
+    @PostMapping("/members")
+    @Transactional
+    public Map<String, Integer> members(@RequestBody MembersIn in) {
+        int created = 0;
+        for (MemberIn m : in.members()) {
+            customers.insert(new Customer(m.id(), m.name(), m.birthYear(), m.region(), m.phone(), false));
+            created += members.insert(m.loginId(), encoder.encode(in.password()), m.id());
+        }
+        for (LoginIn l : in.logins()) {
+            created += members.insert(l.loginId(), encoder.encode(in.password()), l.customerId());
+        }
+        int connected = 0;
+        for (CardIn c : in.cards()) {
+            String key = CardService.key(c.kind(), c.ownerId(), c.partnerId());
+            if (cards.insert(new SharedCard(0, c.kind(), c.ownerId(), c.partnerId(), SharedCard.Status.ACTIVE, false,
+                    c.monthlyLimit()), key) == 1) {
+                long id = cards.findOpen(key).id();
+                c.payments().forEach(p -> cards.pay(new Payment(0, id, p.payerId(), p.at(), p.amount(), p.category(),
+                        p.merchant(), null, false)));
+                connected++;
+            }
+        }
+        return Map.of("logins", created, "cards", connected);
     }
 
     /** 적재를 마치고 과거 구간을 집계·탐지한 뒤 가상 시계를 시연 시작점에 맞춘다. */

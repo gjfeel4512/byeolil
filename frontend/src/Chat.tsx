@@ -5,13 +5,18 @@ import { Byeol } from './Byeol'
 type Line = { role: 'user' | 'assistant'; content: string; actions?: AgentAction[]; caseId?: number | null }
 const ASK = ['이번 달 얼마 썼어?', '내 자산 알려줘', '예산 얼마 남았어?', '나 별일 없어']
 
-/** 별이와의 대화. 서버에 저장하지 않으며 화면을 새로 열면 사라진다. */
+// crypto.randomUUID는 HTTP로 접속한 휴대폰에서 쓸 수 없다
+const newConversation = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('')
+
+/** 별이와의 대화. 화면에서는 새로 열면 사라지고, 서버에는 이름을 가린 분석용 기록이 남는다. */
 export function Chat({ id, name, onChange }: { id: number; name: string; onChange: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const end = useRef<HTMLDivElement>(null)
   const [lines, setLines] = useState<Line[]>([
     { role: 'assistant', content: `안녕하세요, ${name}님! 저는 별이예요. 소비나 자산이 궁금하면 물어보세요.` },
   ])
+  const [conversation] = useState(newConversation)
+  const [forgetting, setForgetting] = useState<'ask' | 'done'>()
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string>()
@@ -24,13 +29,26 @@ export function Chat({ id, name, onChange }: { id: number; name: string; onChang
     if (busy || !content.trim()) return
     const next: Line[] = [...lines.map((l) => ({ ...l, actions: undefined })), { role: 'user', content: content.trim() }]
     setLines(next)
+    setForgetting(undefined)
     setText('')
     setError(undefined)
     setBusy(true)
     try {
       const messages = next.slice(-11).map((l) => ({ role: l.role, content: l.content.slice(0, 1000) }))
-      const r = await api<AgentReply>(`/customers/${id}/agent`, 'POST', { messages })
+      const r = await api<AgentReply>(`/customers/${id}/agent`, 'POST', { conversation, messages })
       setLines([...next, { role: 'assistant', content: r.text, actions: r.actions, caseId: r.caseId }])
+    } catch (e) {
+      setError((e as Error).message)
+    } finally {
+      setBusy(false)
+    }
+  }
+  const forget = async () => {
+    setBusy(true)
+    setError(undefined)
+    try {
+      await api(`/customers/${id}/agent`, 'DELETE')
+      setForgetting('done')
     } catch (e) {
       setError((e as Error).message)
     } finally {
@@ -60,7 +78,7 @@ export function Chat({ id, name, onChange }: { id: number; name: string; onChang
     )
     return line.caseId && (
       <button key={a} className="primary" disabled={busy}
-        onClick={() => act(`/cases/${line.caseId}/safe`, '확인했어요. 별일 없으시다니 다행이에요!')}>별일 없어요</button>
+        onClick={() => act(`/customers/${id}/cases/${line.caseId}/safe`, '확인했어요. 별일 없으시다니 다행이에요!')}>별일 없어요</button>
     )
   }
 
@@ -94,7 +112,15 @@ export function Chat({ id, name, onChange }: { id: number; name: string; onChang
             onChange={(e) => setText(e.target.value)} />
           <button className="primary" disabled={busy || !text.trim()}>보내기</button>
         </form>
-        <p className="note">AI라서 틀릴 수 있어요. 위급하면 119에 전화하세요.</p>
+        <div className="note">
+          <p>AI라서 틀릴 수 있어요. 위급하면 119에 전화하세요.</p>
+          <p>대화는 이름을 가리고 90일 동안 저장해 별이를 고치는 데 써요.{' '}
+            {forgetting === 'done' ? <b role="status">저장된 대화를 지웠어요.</b>
+              : forgetting === 'ask' ? <><button className="link danger" disabled={busy} onClick={forget}>모두 지울게요</button>{' '}
+                  <button className="link" onClick={() => setForgetting(undefined)}>취소</button></>
+                : <button className="link" onClick={() => setForgetting('ask')}>저장된 내 대화 지우기</button>}
+          </p>
+        </div>
       </dialog>
     </>
   )
