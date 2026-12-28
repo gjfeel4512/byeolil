@@ -1,0 +1,54 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "1. 백엔드",
+      "type": "shell",
+      "command": ".\\mvnw.cmd spring-boot:run",
+      "options": { "cwd": "${workspaceFolder}/backend" },
+      "isBackground": true,
+      "problemMatcher": {
+        "pattern": { "regexp": "^(ERROR_NEVER_MATCHES)(.*)$", "file": 1, "message": 2 },
+        "background": { "activeOnStart": true, "beginsPattern": "Starting ByeolilApplication", "endsPattern": "Started ByeolilApplication" }
+      },
+      "presentation": { "panel": "dedicated", "group": "run" }
+    },
+    {
+      "label": "2. 데이터 적재",
+      "type": "shell",
+      "command": "python ml/bootstrap.py",
+      "problemMatcher": []
+    },
+    {
+      "label": "3. 화면",
+      "type": "shell",
+      "command": "npm install; npm run dev",
+      "options": { "cwd": "${workspaceFolder}/frontend" },
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "panel": "dedicated", "group": "run" }
+    },
+    {
+      "label": "화면 (휴대폰 접속 허용)",
+      "type": "shell",
+      "command": "npm install; npm run dev:phone",
+      "options": { "cwd": "${workspaceFolder}/frontend" },
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "전체 실행",
+      "dependsOn": ["1. 백엔드", "3. 화면"],
+      "problemMatcher": [],
+      "group": { "kind": "build", "isDefault": true }
+    },
+    {
+      "label": "백엔드 테스트",
+      "type": "shell",
+      "command": ".\\mvnw.cmd test",
+      "options": { "cwd": "${workspaceFolder}/backend" },
+      "group": "test",
+      "problemMatcher": []
+    }
+  ]
+}

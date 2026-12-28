@@ -1,0 +1,19 @@
+spring:
+  application.name: byeolil
+  datasource:
+    # DB 파일은 OneDrive 동기화와 부딪히지 않도록 사용자 홈에 둔다
+    url: jdbc:h2:file:${user.home}/.byeolil/db/byeolil;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH
+    username: sa
+    password: ""
+server:
+  address: 127.0.0.1
+  port: 8080
+mybatis:
+  configuration:
+    map-underscore-to-camel-case: true
+    arg-name-based-constructor-auto-mapping: true
+byeolil:
+  self-check-hours: 6        # 본인 확인을 기다리는 시간
+  snooze-days: 3             # 같은 사유로 다시 묻지 않는 기간
+  max-send-attempts: 3
+  mock-fail-first-prefix: "010-0000-2"   # 이 번호대는 첫 발송이 일부러 실패한다(재시도 확인용)
