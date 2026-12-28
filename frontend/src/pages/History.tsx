@@ -11,7 +11,7 @@ export function History({ id }: { id: number }) {
   const action = useAction(reload)
   if (!data) return error ? <p className="error" role="alert">{error}</p> : <p className="loading">불러오는 중…</p>
   return (
-    <>
+    <section className="group">
       <h2>안부 확인 기록</h2>
       {action.error && <p className="error" role="alert">{action.error}</p>}
       {data.length === 0 && (
@@ -49,6 +49,6 @@ export function History({ id }: { id: number }) {
           )}
         </article>
       ))}
-    </>
+    </section>
   )
 }
