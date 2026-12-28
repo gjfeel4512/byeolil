@@ -5,6 +5,7 @@ services:
     build: ./backend
     environment:
       SERVER_ADDRESS: 0.0.0.0 # 컨테이너 안에서만 열린다. PC로 포트를 내보내지 않는다
+      BYEOLIL_AGENT_URL: http://ollama:11434
     volumes:
       - data:/home/app/.byeolil
     healthcheck:
@@ -34,5 +35,34 @@ services:
         condition: service_completed_successfully
     restart: unless-stopped
 
+  # 별이의 언어 모델. 이 PC의 NVIDIA 그래픽카드에서 돌고, 꺼져 있어도 앱의 다른 기능은 동작한다
+  ollama:
+    image: ollama/ollama:latest
+    volumes:
+      - models:/root/.ollama
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  model: # 처음 한 번 모델(약 5GB)을 받는다. 이미 있으면 바로 끝난다
+    image: ollama/ollama:latest
+    environment:
+      OLLAMA_HOST: ollama:11434
+    command: pull qwen3:8b
+    depends_on:
+      ollama:
+        condition: service_healthy
+
 volumes:
   data:
+  models:

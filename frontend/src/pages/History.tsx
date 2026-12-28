@@ -12,15 +12,15 @@ export function History({ id }: { id: number }) {
   if (!data) return error ? <p className="error" role="alert">{error}</p> : <p className="loading">불러오는 중…</p>
   return (
     <>
-      <h1>안부 확인 기록</h1>
+      <h2>안부 확인 기록</h2>
       {action.error && <p className="error" role="alert">{action.error}</p>}
       {data.length === 0 && (
-        <p className="card">아직 기록이 없습니다. ‘관리’에서 하루씩 진행하면 이상 징후가 생길 때 여기에 쌓입니다.</p>
+        <p className="card">아직 기록이 없어요. 평소와 다른 점이 보이면 여기에 남겨 둘게요.</p>
       )}
       {data.map(({ info, events, notifications }) => (
         <article className="card" key={info.id}>
           <div className="row">
-            <h2>{CODE[info.code]}</h2>
+            <h3>{CODE[info.code]}</h3>
             <span className={`badge ${STATUS[info.status].tone}`}>{STATUS[info.status].label}</span>
           </div>
           <ol className="timeline">

@@ -28,7 +28,7 @@ export function Guardians({ id }: { id: number }) {
   }
   return (
     <>
-      <h1>보호자</h1>
+      <h2>보호자</h2>
       <p className="note">응답이 없거나 도움을 요청하면 아래 분들에게 알립니다. 결제 내역은 보내지 않습니다.</p>
       {action.error && <p className="error" role="alert">{action.error}</p>}
       <ul className="people">
@@ -57,7 +57,7 @@ export function Guardians({ id }: { id: number }) {
       {!form && <button className="primary" onClick={() => setForm(EMPTY)}>보호자 추가</button>}
       {form && (
         <form className="card" onSubmit={save}>
-          <h2>{form.id ? '보호자 수정' : '보호자 추가'}</h2>
+          <h3>{form.id ? '보호자 수정' : '보호자 추가'}</h3>
           <label>이름
             <input required maxLength={50} autoFocus value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })} />

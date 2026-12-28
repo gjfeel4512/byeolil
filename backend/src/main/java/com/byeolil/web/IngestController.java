@@ -8,8 +8,10 @@ import com.byeolil.domain.Guardian;
 import com.byeolil.domain.Label;
 import com.byeolil.mapper.CustomerMapper;
 import com.byeolil.mapper.DetectionMapper;
+import com.byeolil.mapper.MoneyMapper;
 import com.byeolil.mapper.SystemMapper;
 import com.byeolil.mapper.TxMapper;
+import com.byeolil.money.Account;
 import com.byeolil.service.DailyBatch;
 import com.byeolil.service.SimulationService;
 import jakarta.validation.Valid;
@@ -59,7 +61,17 @@ public class IngestController {
     public record MlScore(long customerId, LocalDate baseDate, double score) {
     }
 
+    public record AccountIn(long customerId, Account.Type type, String name, long balance) {
+    }
+
+    public record BudgetIn(long customerId, long amount) {
+    }
+
+    public record AssetsIn(List<AccountIn> accounts, List<BudgetIn> budgets) {
+    }
+
     private final CustomerMapper customers;
+    private final MoneyMapper money;
     private final TxMapper txs;
     private final DetectionMapper detections;
     private final SystemMapper system;
@@ -67,7 +79,8 @@ public class IngestController {
     private final SimulationService simulation;
 
     public IngestController(CustomerMapper customers, TxMapper txs, DetectionMapper detections, SystemMapper system,
-                            DailyBatch batch, SimulationService simulation) {
+                            DailyBatch batch, SimulationService simulation, MoneyMapper money) {
+        this.money = money;
         this.customers = customers;
         this.txs = txs;
         this.detections = detections;
@@ -102,6 +115,16 @@ public class IngestController {
     @Transactional
     public void labels(@RequestBody List<Label> list) {
         list.forEach(detections::insertLabel);
+    }
+
+    /** 이미 있는 자산과 예산은 사용자가 고쳤을 수 있으므로 건드리지 않는다. */
+    @PostMapping("/assets")
+    @Transactional
+    public Map<String, Integer> assets(@RequestBody AssetsIn in) {
+        int accounts = in.accounts().stream().mapToInt(a -> money.insertIfAbsent(
+                new Account(0, a.customerId(), a.type(), a.name(), a.balance()))).sum();
+        int budgets = in.budgets().stream().mapToInt(b -> money.insertBudget(b.customerId(), b.amount())).sum();
+        return Map.of("accounts", accounts, "budgets", budgets);
     }
 
     /** 적재를 마치고 과거 구간을 집계·탐지한 뒤 가상 시계를 시연 시작점에 맞춘다. */

@@ -1,0 +1,1566 @@
+{
+ "accounts": [
+  {
+   "customerId": 1,
+   "type": "CHECKING",
+   "name": "생활비 통장",
+   "balance": 480000
+  },
+  {
+   "customerId": 1,
+   "type": "SAVING",
+   "name": "비상금 통장",
+   "balance": 6380000
+  },
+  {
+   "customerId": 1,
+   "type": "SAVING",
+   "name": "정기예금",
+   "balance": 17860000
+  },
+  {
+   "customerId": 2,
+   "type": "CHECKING",
+   "name": "생활비 통장",
+   "balance": 1820000
+  },
+  {
+   "customerId": 2,
+   "type": "SAVING",
+   "name": "비상금 통장",
+   "balance": 6750000
+  },
+  {
+   "customerId": 2,
+   "type": "SAVING",
+   "name": "주택청약",
+   "balance": 10130000
+  },
+  {
+   "customerId": 2,
+   "type": "INVEST",
+   "name": "주식 계좌",
+   "balance": 1020000
+  },
+  {
+   "customerId": 2,
+   "type": "LOAN",
+   "name": "전세자금대출",
+   "balance": 23720000
+  },
+  {
+   "customerId": 3,
+   "type": "CHECKING",
+   "name": "생활비 통장",
+   "balance": 1760000
+  },
+  {
+   "customerId": 3,
+   "type": "SAVING",
+   "name": "비상금 통장",
+   "balance": 5120000
+  },
+  {
+   "customerId": 3,
+   "type": "SAVING",
+   "name": "정기예금",
+   "balance": 49300000
+  },
+  {
+   "customerId": 4,
+   "type": "CHECKING",
+   "name": "생활비 통장",
+   "balance": 1930000
+  },
+  {
+   "customerId": 4,
+   "type": "SAVING",
+   "name": "비상금 통장",
+   "balance": 1040000
+  },
+  {
+   "customerId": 4,
+   "type": "SAVING",
+   "name": "주택청약",
+   "balance": 7200000
+  },
+  {
+   "customerId": 5,
+   "type": "CHECKING",
+   "name": "생활비 통장",
+   "balance": 2590000
+  },
+  {
+   "customerId": 5,
+   "type": "SAVING",
+   "name": "비상금 통장",
+   "balance": 1050000
+  },
+  {
+   "customerId": 5,
+   "type": "SAVING",
+   "name": "정기예금",
+   "balance": 34600000
+  },
+  {
+   "customerId": 6,
+   "type": "CHECKING",
+   "name": "생활비 통장",
+   "balance": 480000
+  },
+  {
+   "customerId": 6,
+   "type": "SAVING",
+   "name": "비상금 통장",
+   "balance": 4500000
+  },
+  {
+   "customerId": 6,
+   "type": "SAVING",
+   "name": "주택청약",
+   "balance": 11890000
+  },
+  {
+   "customerId": 6,
+   "type": "INVEST",
+   "name": "주식 계좌",
+   "balance": 10080000
+  },
+  {
+   "customerId": 7,
+   "type": "CHECKING",
+   "name": "생활비 통장",
+   "balance": 2450000
+  },
+  {
+   "customerId": 7,
+   "type": "SAVING",
+   "name": "비상금 통장",
+   "balance": 5820000
+  },
+  {
+   "customerId": 7,
+   "type": "SAVING",
+   "name": "정기예금",
+   "balance": 49340000
+  },
+  {
+   "customerId": 8,
+   "type": "CHECKING",
+   "name": "생활비 통장",
+   "balance": 3040000
+  },
+  {
+   "customerId": 8,
+   "type": "SAVING",
+   "name": "비상금 통장",
+   "balance": 4790000
+  },
+  {
+   "customerId": 8,
+   "type": "SAVING",
+   "name": "주택청약",
+   "balance": 5770000
+  },
+  {
+   "customerId": 8,
+   "type": "INVEST",
+   "name": "주식 계좌",
+   "balance": 1230000
+  },
+  {
+   "customerId": 9,
+   "type": "CHECKING",
+   "name": "생활비 통장",
+   "balance": 3690000
+  },
+  {
+   "customerId": 9,
+   "type": "SAVING",
+   "name": "비상금 통장",
+   "balance": 5040000
+  },
+  {
+   "customerId": 9,
+   "type": "SAVING",
+   "name": "정기예금",
+   "balance": 17940000
+  },
+  {
+   "customerId": 10,
+   "type": "CHECKING",
+   "name": "생활비 통장",
+   "balance": 2450000
+  },
+  {
+   "customerId": 10,
+   "type": "SAVING",
+   "name": "비상금 통장",
+   "balance": 7150000
+  },
+  {
+   "customerId": 10,
+   "type": "SAVING",
+   "name": "주택청약",
+   "balance": 9110000
+  },
+  {
+   "customerId": 10,
+   "type": "LOAN",
+   "name": "전세자금대출",
+   "balance": 70930000
+  },
+  {
+   "customerId": 11,
+   "type": "CHECKING",
+   "name": "생활비 통장",
+   "balance": 2820000
+  },
+  {
+   "customerId": 11,
+   "type": "SAVING",
+   "name": "비상금 통장",
+   "balance": 8350000
+  },
+  {
+   "customerId": 11,
+   "type": "SAVING",
+   "name": "정기예금",
+   "balance": 23620000
+  },
+  {
+   "customerId": 12,
+   "type": "CHECKING",
+   "name": "생활비 통장",
+   "balance": 890000
+  },
+  {
+   "customerId": 12,
+   "type": "SAVING",
+   "name": "비상금 통장",
+   "balance": 1150000
+  },
+  {
+   "customerId": 12,
+   "type": "SAVING",
+   "name": "주택청약",
+   "balance": 5970000
+  },
+  {
+   "customerId": 12,
+   "type": "LOAN",
+   "name": "전세자금대출",
+   "balance": 32710000
+  },
+  {
+   "customerId": 13,
+   "type": "CHECKING",
+   "name": "생활비 통장",
+   "balance": 1160000
+  },
+  {
+   "customerId": 13,
+   "type": "SAVING",
+   "name": "비상금 통장",
+   "balance": 2790000
+  },
+  {
+   "customerId": 13,
+   "type": "SAVING",
+   "name": "정기예금",
+   "balance": 25140000
+  },
+  {
+   "customerId": 13,
+   "type": "INVEST",
+   "name": "국채 펀드",
+   "balance": 12940000
+  },
+  {
+   "customerId": 14,
+   "type": "CHECKING",
+   "name": "생활비 통장",
+   "balance": 3050000
+  },
+  {
+   "customerId": 14,
+   "type": "SAVING",
+   "name": "비상금 통장",
+   "balance": 2660000
+  },
+  {
+   "customerId": 14,
+   "type": "SAVING",
+   "name": "주택청약",
+   "balance": 1080000
+  },
+  {
+   "customerId": 14,
+   "type": "INVEST",
+   "name": "주식 계좌",
+   "balance": 19570000
+  },
+  {
+   "customerId": 14,
+   "type": "LOAN",
+   "name": "전세자금대출",
+   "balance": 64490000
+  },
+  {
+   "customerId": 15,
+   "type": "CHECKING",
+   "name": "생활비 통장",
+   "balance": 2220000
+  },
+  {
+   "customerId": 15,
+   "type": "SAVING",
+   "name": "비상금 통장",
+   "balance": 6540000
+  },
+  {
+   "customerId": 15,
+   "type": "SAVING",
+   "name": "정기예금",
+   "balance": 25940000
+  },
+  {
+   "customerId": 16,
+   "type": "CHECKING",
+   "name": "생활비 통장",
+   "balance": 2570000
+  },
+  {
+   "customerId": 16,
+   "type": "SAVING",
+   "name": "비상금 통장",
+   "balance": 2490000
+  },
+  {
+   "customerId": 16,
+   "type": "SAVING",
+   "name": "주택청약",
+   "balance": 1280000
+  },
+  {
+   "customerId": 16,
+   "type": "INVEST",
+   "name": "주식 계좌",
+   "balance": 8280000
+  },
+  {
+   "customerId": 17,
+   "type": "CHECKING",
+   "name": "생활비 통장",
+   "balance": 1540000
+  },
+  {
+   "customerId": 17,
+   "type": "SAVING",
+   "name": "비상금 통장",
+   "balance": 2490000
+  },
+  {
+   "customerId": 17,
+   "type": "SAVING",
+   "name": "정기예금",
+   "balance": 42710000
+  },
+  {
+   "customerId": 18,
+   "type": "CHECKING",
+   "name": "생활비 통장",
+   "balance": 1930000
+  },
+  {
+   "customerId": 18,
+   "type": "SAVING",
+   "name": "비상금 통장",
+   "balance": 3420000
+  },
+  {
+   "customerId": 18,
+   "type": "SAVING",
+   "name": "주택청약",
+   "balance": 10200000
+  },
+  {
+   "customerId": 18,
+   "type": "INVEST",
+   "name": "주식 계좌",
+   "balance": 13840000
+  },
+  {
+   "customerId": 18,
+   "type": "LOAN",
+   "name": "전세자금대출",
+   "balance": 31370000
+  },
+  {
+   "customerId": 19,
+   "type": "CHECKING",
+   "name": "생활비 통장",
+   "balance": 2120000
+  },
+  {
+   "customerId": 19,
+   "type": "SAVING",
+   "name": "비상금 통장",
+   "balance": 1930000
+  },
+  {
+   "customerId": 19,
+   "type": "SAVING",
+   "name": "정기예금",
+   "balance": 48760000
+  },
+  {
+   "customerId": 20,
+   "type": "CHECKING",
+   "name": "생활비 통장",
+   "balance": 2880000
+  },
+  {
+   "customerId": 20,
+   "type": "SAVING",
+   "name": "비상금 통장",
+   "balance": 7460000
+  },
+  {
+   "customerId": 20,
+   "type": "SAVING",
+   "name": "주택청약",
+   "balance": 8100000
+  },
+  {
+   "customerId": 21,
+   "type": "CHECKING",
+   "name": "생활비 통장",
+   "balance": 2710000
+  },
+  {
+   "customerId": 21,
+   "type": "SAVING",
+   "name": "비상금 통장",
+   "balance": 6440000
+  },
+  {
+   "customerId": 21,
+   "type": "SAVING",
+   "name": "정기예금",
+   "balance": 33350000
+  },
+  {
+   "customerId": 22,
+   "type": "CHECKING",
+   "name": "생활비 통장",
+   "balance": 1630000
+  },
+  {
+   "customerId": 22,
+   "type": "SAVING",
+   "name": "비상금 통장",
+   "balance": 8870000
+  },
+  {
+   "customerId": 22,
+   "type": "SAVING",
+   "name": "주택청약",
+   "balance": 7220000
+  },
+  {
+   "customerId": 23,
+   "type": "CHECKING",
+   "name": "생활비 통장",
+   "balance": 1360000
+  },
+  {
+   "customerId": 23,
+   "type": "SAVING",
+   "name": "비상금 통장",
+   "balance": 3430000
+  },
+  {
+   "customerId": 23,
+   "type": "SAVING",
+   "name": "정기예금",
+   "balance": 26040000
+  },
+  {
+   "customerId": 24,
+   "type": "CHECKING",
+   "name": "생활비 통장",
+   "balance": 2450000
+  },
+  {
+   "customerId": 24,
+   "type": "SAVING",
+   "name": "비상금 통장",
+   "balance": 1220000
+  },
+  {
+   "customerId": 24,
+   "type": "SAVING",
+   "name": "주택청약",
+   "balance": 11270000
+  },
+  {
+   "customerId": 24,
+   "type": "INVEST",
+   "name": "주식 계좌",
+   "balance": 9390000
+  },
+  {
+   "customerId": 24,
+   "type": "LOAN",
+   "name": "전세자금대출",
+   "balance": 39130000
+  },
+  {
+   "customerId": 25,
+   "type": "CHECKING",
+   "name": "생활비 통장",
+   "balance": 1350000
+  },
+  {
+   "customerId": 25,
+   "type": "SAVING",
+   "name": "비상금 통장",
+   "balance": 2020000
+  },
+  {
+   "customerId": 25,
+   "type": "SAVING",
+   "name": "정기예금",
+   "balance": 31610000
+  },
+  {
+   "customerId": 26,
+   "type": "CHECKING",
+   "name": "생활비 통장",
+   "balance": 1880000
+  },
+  {
+   "customerId": 26,
+   "type": "SAVING",
+   "name": "비상금 통장",
+   "balance": 7380000
+  },
+  {
+   "customerId": 26,
+   "type": "SAVING",
+   "name": "주택청약",
+   "balance": 5460000
+  },
+  {
+   "customerId": 26,
+   "type": "INVEST",
+   "name": "주식 계좌",
+   "balance": 12220000
+  },
+  {
+   "customerId": 27,
+   "type": "CHECKING",
+   "name": "생활비 통장",
+   "balance": 1420000
+  },
+  {
+   "customerId": 27,
+   "type": "SAVING",
+   "name": "비상금 통장",
+   "balance": 4560000
+  },
+  {
+   "customerId": 27,
+   "type": "SAVING",
+   "name": "정기예금",
+   "balance": 38470000
+  },
+  {
+   "customerId": 28,
+   "type": "CHECKING",
+   "name": "생활비 통장",
+   "balance": 3750000
+  },
+  {
+   "customerId": 28,
+   "type": "SAVING",
+   "name": "비상금 통장",
+   "balance": 6940000
+  },
+  {
+   "customerId": 28,
+   "type": "SAVING",
+   "name": "주택청약",
+   "balance": 11890000
+  },
+  {
+   "customerId": 29,
+   "type": "CHECKING",
+   "name": "생활비 통장",
+   "balance": 1990000
+  },
+  {
+   "customerId": 29,
+   "type": "SAVING",
+   "name": "비상금 통장",
+   "balance": 1130000
+  },
+  {
+   "customerId": 29,
+   "type": "SAVING",
+   "name": "정기예금",
+   "balance": 39910000
+  },
+  {
+   "customerId": 29,
+   "type": "INVEST",
+   "name": "국채 펀드",
+   "balance": 8060000
+  },
+  {
+   "customerId": 30,
+   "type": "CHECKING",
+   "name": "생활비 통장",
+   "balance": 1220000
+  },
+  {
+   "customerId": 30,
+   "type": "SAVING",
+   "name": "비상금 통장",
+   "balance": 1950000
+  },
+  {
+   "customerId": 30,
+   "type": "SAVING",
+   "name": "주택청약",
+   "balance": 10940000
+  },
+  {
+   "customerId": 30,
+   "type": "INVEST",
+   "name": "주식 계좌",
+   "balance": 16770000
+  },
+  {
+   "customerId": 30,
+   "type": "LOAN",
+   "name": "전세자금대출",
+   "balance": 79560000
+  },
+  {
+   "customerId": 31,
+   "type": "CHECKING",
+   "name": "생활비 통장",
+   "balance": 1780000
+  },
+  {
+   "customerId": 31,
+   "type": "SAVING",
+   "name": "비상금 통장",
+   "balance": 8410000
+  },
+  {
+   "customerId": 31,
+   "type": "SAVING",
+   "name": "정기예금",
+   "balance": 49600000
+  },
+  {
+   "customerId": 32,
+   "type": "CHECKING",
+   "name": "생활비 통장",
+   "balance": 2640000
+  },
+  {
+   "customerId": 32,
+   "type": "SAVING",
+   "name": "비상금 통장",
+   "balance": 2840000
+  },
+  {
+   "customerId": 32,
+   "type": "SAVING",
+   "name": "주택청약",
+   "balance": 5430000
+  },
+  {
+   "customerId": 33,
+   "type": "CHECKING",
+   "name": "생활비 통장",
+   "balance": 3860000
+  },
+  {
+   "customerId": 33,
+   "type": "SAVING",
+   "name": "비상금 통장",
+   "balance": 2510000
+  },
+  {
+   "customerId": 33,
+   "type": "SAVING",
+   "name": "정기예금",
+   "balance": 29360000
+  },
+  {
+   "customerId": 33,
+   "type": "INVEST",
+   "name": "국채 펀드",
+   "balance": 13990000
+  },
+  {
+   "customerId": 34,
+   "type": "CHECKING",
+   "name": "생활비 통장",
+   "balance": 3870000
+  },
+  {
+   "customerId": 34,
+   "type": "SAVING",
+   "name": "비상금 통장",
+   "balance": 1680000
+  },
+  {
+   "customerId": 34,
+   "type": "SAVING",
+   "name": "주택청약",
+   "balance": 6850000
+  },
+  {
+   "customerId": 34,
+   "type": "INVEST",
+   "name": "주식 계좌",
+   "balance": 15840000
+  },
+  {
+   "customerId": 35,
+   "type": "CHECKING",
+   "name": "생활비 통장",
+   "balance": 430000
+  },
+  {
+   "customerId": 35,
+   "type": "SAVING",
+   "name": "비상금 통장",
+   "balance": 7970000
+  },
+  {
+   "customerId": 35,
+   "type": "SAVING",
+   "name": "정기예금",
+   "balance": 15310000
+  },
+  {
+   "customerId": 36,
+   "type": "CHECKING",
+   "name": "생활비 통장",
+   "balance": 770000
+  },
+  {
+   "customerId": 36,
+   "type": "SAVING",
+   "name": "비상금 통장",
+   "balance": 5180000
+  },
+  {
+   "customerId": 36,
+   "type": "SAVING",
+   "name": "주택청약",
+   "balance": 7550000
+  },
+  {
+   "customerId": 36,
+   "type": "INVEST",
+   "name": "주식 계좌",
+   "balance": 15990000
+  },
+  {
+   "customerId": 36,
+   "type": "LOAN",
+   "name": "전세자금대출",
+   "balance": 42980000
+  },
+  {
+   "customerId": 37,
+   "type": "CHECKING",
+   "name": "생활비 통장",
+   "balance": 2950000
+  },
+  {
+   "customerId": 37,
+   "type": "SAVING",
+   "name": "비상금 통장",
+   "balance": 1220000
+  },
+  {
+   "customerId": 37,
+   "type": "SAVING",
+   "name": "정기예금",
+   "balance": 34470000
+  },
+  {
+   "customerId": 38,
+   "type": "CHECKING",
+   "name": "생활비 통장",
+   "balance": 2540000
+  },
+  {
+   "customerId": 38,
+   "type": "SAVING",
+   "name": "비상금 통장",
+   "balance": 8610000
+  },
+  {
+   "customerId": 38,
+   "type": "SAVING",
+   "name": "주택청약",
+   "balance": 4960000
+  },
+  {
+   "customerId": 38,
+   "type": "LOAN",
+   "name": "전세자금대출",
+   "balance": 83650000
+  },
+  {
+   "customerId": 39,
+   "type": "CHECKING",
+   "name": "생활비 통장",
+   "balance": 3100000
+  },
+  {
+   "customerId": 39,
+   "type": "SAVING",
+   "name": "비상금 통장",
+   "balance": 5760000
+  },
+  {
+   "customerId": 39,
+   "type": "SAVING",
+   "name": "정기예금",
+   "balance": 34820000
+  },
+  {
+   "customerId": 39,
+   "type": "INVEST",
+   "name": "국채 펀드",
+   "balance": 5070000
+  },
+  {
+   "customerId": 40,
+   "type": "CHECKING",
+   "name": "생활비 통장",
+   "balance": 2100000
+  },
+  {
+   "customerId": 40,
+   "type": "SAVING",
+   "name": "비상금 통장",
+   "balance": 1520000
+  },
+  {
+   "customerId": 40,
+   "type": "SAVING",
+   "name": "주택청약",
+   "balance": 10730000
+  },
+  {
+   "customerId": 40,
+   "type": "INVEST",
+   "name": "주식 계좌",
+   "balance": 13360000
+  },
+  {
+   "customerId": 40,
+   "type": "LOAN",
+   "name": "전세자금대출",
+   "balance": 86820000
+  },
+  {
+   "customerId": 41,
+   "type": "CHECKING",
+   "name": "생활비 통장",
+   "balance": 2210000
+  },
+  {
+   "customerId": 41,
+   "type": "SAVING",
+   "name": "비상금 통장",
+   "balance": 1800000
+  },
+  {
+   "customerId": 41,
+   "type": "SAVING",
+   "name": "정기예금",
+   "balance": 27540000
+  },
+  {
+   "customerId": 42,
+   "type": "CHECKING",
+   "name": "생활비 통장",
+   "balance": 440000
+  },
+  {
+   "customerId": 42,
+   "type": "SAVING",
+   "name": "비상금 통장",
+   "balance": 5320000
+  },
+  {
+   "customerId": 42,
+   "type": "SAVING",
+   "name": "주택청약",
+   "balance": 9370000
+  },
+  {
+   "customerId": 42,
+   "type": "LOAN",
+   "name": "전세자금대출",
+   "balance": 46880000
+  },
+  {
+   "customerId": 43,
+   "type": "CHECKING",
+   "name": "생활비 통장",
+   "balance": 1990000
+  },
+  {
+   "customerId": 43,
+   "type": "SAVING",
+   "name": "비상금 통장",
+   "balance": 2110000
+  },
+  {
+   "customerId": 43,
+   "type": "SAVING",
+   "name": "정기예금",
+   "balance": 55090000
+  },
+  {
+   "customerId": 44,
+   "type": "CHECKING",
+   "name": "생활비 통장",
+   "balance": 2790000
+  },
+  {
+   "customerId": 44,
+   "type": "SAVING",
+   "name": "비상금 통장",
+   "balance": 1150000
+  },
+  {
+   "customerId": 44,
+   "type": "SAVING",
+   "name": "주택청약",
+   "balance": 9950000
+  },
+  {
+   "customerId": 44,
+   "type": "INVEST",
+   "name": "주식 계좌",
+   "balance": 2240000
+  },
+  {
+   "customerId": 45,
+   "type": "CHECKING",
+   "name": "생활비 통장",
+   "balance": 1050000
+  },
+  {
+   "customerId": 45,
+   "type": "SAVING",
+   "name": "비상금 통장",
+   "balance": 2640000
+  },
+  {
+   "customerId": 45,
+   "type": "SAVING",
+   "name": "정기예금",
+   "balance": 39240000
+  },
+  {
+   "customerId": 46,
+   "type": "CHECKING",
+   "name": "생활비 통장",
+   "balance": 2250000
+  },
+  {
+   "customerId": 46,
+   "type": "SAVING",
+   "name": "비상금 통장",
+   "balance": 8140000
+  },
+  {
+   "customerId": 46,
+   "type": "SAVING",
+   "name": "주택청약",
+   "balance": 6890000
+  },
+  {
+   "customerId": 46,
+   "type": "INVEST",
+   "name": "주식 계좌",
+   "balance": 13940000
+  },
+  {
+   "customerId": 46,
+   "type": "LOAN",
+   "name": "전세자금대출",
+   "balance": 53540000
+  },
+  {
+   "customerId": 47,
+   "type": "CHECKING",
+   "name": "생활비 통장",
+   "balance": 2040000
+  },
+  {
+   "customerId": 47,
+   "type": "SAVING",
+   "name": "비상금 통장",
+   "balance": 2770000
+  },
+  {
+   "customerId": 47,
+   "type": "SAVING",
+   "name": "정기예금",
+   "balance": 33190000
+  },
+  {
+   "customerId": 48,
+   "type": "CHECKING",
+   "name": "생활비 통장",
+   "balance": 3810000
+  },
+  {
+   "customerId": 48,
+   "type": "SAVING",
+   "name": "비상금 통장",
+   "balance": 6350000
+  },
+  {
+   "customerId": 48,
+   "type": "SAVING",
+   "name": "주택청약",
+   "balance": 5230000
+  },
+  {
+   "customerId": 48,
+   "type": "LOAN",
+   "name": "전세자금대출",
+   "balance": 42240000
+  },
+  {
+   "customerId": 49,
+   "type": "CHECKING",
+   "name": "생활비 통장",
+   "balance": 560000
+  },
+  {
+   "customerId": 49,
+   "type": "SAVING",
+   "name": "비상금 통장",
+   "balance": 4430000
+  },
+  {
+   "customerId": 49,
+   "type": "SAVING",
+   "name": "정기예금",
+   "balance": 15140000
+  },
+  {
+   "customerId": 50,
+   "type": "CHECKING",
+   "name": "생활비 통장",
+   "balance": 2740000
+  },
+  {
+   "customerId": 50,
+   "type": "SAVING",
+   "name": "비상금 통장",
+   "balance": 6090000
+  },
+  {
+   "customerId": 50,
+   "type": "SAVING",
+   "name": "주택청약",
+   "balance": 6390000
+  },
+  {
+   "customerId": 50,
+   "type": "LOAN",
+   "name": "전세자금대출",
+   "balance": 66190000
+  },
+  {
+   "customerId": 51,
+   "type": "CHECKING",
+   "name": "생활비 통장",
+   "balance": 3540000
+  },
+  {
+   "customerId": 51,
+   "type": "SAVING",
+   "name": "비상금 통장",
+   "balance": 6590000
+  },
+  {
+   "customerId": 51,
+   "type": "SAVING",
+   "name": "정기예금",
+   "balance": 53210000
+  },
+  {
+   "customerId": 51,
+   "type": "INVEST",
+   "name": "국채 펀드",
+   "balance": 8590000
+  },
+  {
+   "customerId": 52,
+   "type": "CHECKING",
+   "name": "생활비 통장",
+   "balance": 1490000
+  },
+  {
+   "customerId": 52,
+   "type": "SAVING",
+   "name": "비상금 통장",
+   "balance": 6950000
+  },
+  {
+   "customerId": 52,
+   "type": "SAVING",
+   "name": "주택청약",
+   "balance": 9760000
+  },
+  {
+   "customerId": 53,
+   "type": "CHECKING",
+   "name": "생활비 통장",
+   "balance": 3950000
+  },
+  {
+   "customerId": 53,
+   "type": "SAVING",
+   "name": "비상금 통장",
+   "balance": 4920000
+  },
+  {
+   "customerId": 53,
+   "type": "SAVING",
+   "name": "정기예금",
+   "balance": 17430000
+  },
+  {
+   "customerId": 54,
+   "type": "CHECKING",
+   "name": "생활비 통장",
+   "balance": 2280000
+  },
+  {
+   "customerId": 54,
+   "type": "SAVING",
+   "name": "비상금 통장",
+   "balance": 3360000
+  },
+  {
+   "customerId": 54,
+   "type": "SAVING",
+   "name": "주택청약",
+   "balance": 7990000
+  },
+  {
+   "customerId": 54,
+   "type": "INVEST",
+   "name": "주식 계좌",
+   "balance": 2530000
+  },
+  {
+   "customerId": 54,
+   "type": "LOAN",
+   "name": "전세자금대출",
+   "balance": 73980000
+  },
+  {
+   "customerId": 55,
+   "type": "CHECKING",
+   "name": "생활비 통장",
+   "balance": 1950000
+  },
+  {
+   "customerId": 55,
+   "type": "SAVING",
+   "name": "비상금 통장",
+   "balance": 4640000
+  },
+  {
+   "customerId": 55,
+   "type": "SAVING",
+   "name": "정기예금",
+   "balance": 20610000
+  },
+  {
+   "customerId": 56,
+   "type": "CHECKING",
+   "name": "생활비 통장",
+   "balance": 3050000
+  },
+  {
+   "customerId": 56,
+   "type": "SAVING",
+   "name": "비상금 통장",
+   "balance": 3870000
+  },
+  {
+   "customerId": 56,
+   "type": "SAVING",
+   "name": "주택청약",
+   "balance": 5760000
+  },
+  {
+   "customerId": 56,
+   "type": "INVEST",
+   "name": "주식 계좌",
+   "balance": 19560000
+  },
+  {
+   "customerId": 57,
+   "type": "CHECKING",
+   "name": "생활비 통장",
+   "balance": 1890000
+  },
+  {
+   "customerId": 57,
+   "type": "SAVING",
+   "name": "비상금 통장",
+   "balance": 7090000
+  },
+  {
+   "customerId": 57,
+   "type": "SAVING",
+   "name": "정기예금",
+   "balance": 32990000
+  },
+  {
+   "customerId": 57,
+   "type": "INVEST",
+   "name": "국채 펀드",
+   "balance": 8020000
+  },
+  {
+   "customerId": 58,
+   "type": "CHECKING",
+   "name": "생활비 통장",
+   "balance": 1330000
+  },
+  {
+   "customerId": 58,
+   "type": "SAVING",
+   "name": "비상금 통장",
+   "balance": 4040000
+  },
+  {
+   "customerId": 58,
+   "type": "SAVING",
+   "name": "주택청약",
+   "balance": 10840000
+  },
+  {
+   "customerId": 58,
+   "type": "INVEST",
+   "name": "주식 계좌",
+   "balance": 7280000
+  },
+  {
+   "customerId": 58,
+   "type": "LOAN",
+   "name": "전세자금대출",
+   "balance": 73400000
+  },
+  {
+   "customerId": 59,
+   "type": "CHECKING",
+   "name": "생활비 통장",
+   "balance": 1440000
+  },
+  {
+   "customerId": 59,
+   "type": "SAVING",
+   "name": "비상금 통장",
+   "balance": 2150000
+  },
+  {
+   "customerId": 59,
+   "type": "SAVING",
+   "name": "정기예금",
+   "balance": 58900000
+  },
+  {
+   "customerId": 60,
+   "type": "CHECKING",
+   "name": "생활비 통장",
+   "balance": 3870000
+  },
+  {
+   "customerId": 60,
+   "type": "SAVING",
+   "name": "비상금 통장",
+   "balance": 5230000
+  },
+  {
+   "customerId": 60,
+   "type": "SAVING",
+   "name": "주택청약",
+   "balance": 2890000
+  },
+  {
+   "customerId": 60,
+   "type": "INVEST",
+   "name": "주식 계좌",
+   "balance": 9200000
+  }
+ ],
+ "budgets": [
+  {
+   "customerId": 1,
+   "amount": 970000
+  },
+  {
+   "customerId": 2,
+   "amount": 760000
+  },
+  {
+   "customerId": 3,
+   "amount": 790000
+  },
+  {
+   "customerId": 4,
+   "amount": 890000
+  },
+  {
+   "customerId": 5,
+   "amount": 330000
+  },
+  {
+   "customerId": 6,
+   "amount": 930000
+  },
+  {
+   "customerId": 7,
+   "amount": 410000
+  },
+  {
+   "customerId": 8,
+   "amount": 730000
+  },
+  {
+   "customerId": 9,
+   "amount": 440000
+  },
+  {
+   "customerId": 10,
+   "amount": 580000
+  },
+  {
+   "customerId": 11,
+   "amount": 470000
+  },
+  {
+   "customerId": 12,
+   "amount": 640000
+  },
+  {
+   "customerId": 13,
+   "amount": 860000
+  },
+  {
+   "customerId": 14,
+   "amount": 390000
+  },
+  {
+   "customerId": 15,
+   "amount": 850000
+  },
+  {
+   "customerId": 16,
+   "amount": 750000
+  },
+  {
+   "customerId": 17,
+   "amount": 410000
+  },
+  {
+   "customerId": 18,
+   "amount": 1000000
+  },
+  {
+   "customerId": 19,
+   "amount": 620000
+  },
+  {
+   "customerId": 20,
+   "amount": 1110000
+  },
+  {
+   "customerId": 21,
+   "amount": 220000
+  },
+  {
+   "customerId": 22,
+   "amount": 520000
+  },
+  {
+   "customerId": 23,
+   "amount": 760000
+  },
+  {
+   "customerId": 24,
+   "amount": 530000
+  },
+  {
+   "customerId": 25,
+   "amount": 350000
+  },
+  {
+   "customerId": 26,
+   "amount": 720000
+  },
+  {
+   "customerId": 27,
+   "amount": 760000
+  },
+  {
+   "customerId": 28,
+   "amount": 450000
+  },
+  {
+   "customerId": 29,
+   "amount": 460000
+  },
+  {
+   "customerId": 30,
+   "amount": 910000
+  },
+  {
+   "customerId": 31,
+   "amount": 780000
+  },
+  {
+   "customerId": 32,
+   "amount": 800000
+  },
+  {
+   "customerId": 33,
+   "amount": 720000
+  },
+  {
+   "customerId": 34,
+   "amount": 850000
+  },
+  {
+   "customerId": 35,
+   "amount": 680000
+  },
+  {
+   "customerId": 36,
+   "amount": 850000
+  },
+  {
+   "customerId": 37,
+   "amount": 360000
+  },
+  {
+   "customerId": 38,
+   "amount": 600000
+  },
+  {
+   "customerId": 39,
+   "amount": 770000
+  },
+  {
+   "customerId": 40,
+   "amount": 470000
+  },
+  {
+   "customerId": 41,
+   "amount": 520000
+  },
+  {
+   "customerId": 42,
+   "amount": 750000
+  },
+  {
+   "customerId": 43,
+   "amount": 620000
+  },
+  {
+   "customerId": 44,
+   "amount": 510000
+  },
+  {
+   "customerId": 45,
+   "amount": 660000
+  },
+  {
+   "customerId": 46,
+   "amount": 900000
+  },
+  {
+   "customerId": 47,
+   "amount": 660000
+  },
+  {
+   "customerId": 48,
+   "amount": 750000
+  },
+  {
+   "customerId": 49,
+   "amount": 530000
+  },
+  {
+   "customerId": 50,
+   "amount": 400000
+  },
+  {
+   "customerId": 51,
+   "amount": 480000
+  },
+  {
+   "customerId": 52,
+   "amount": 910000
+  },
+  {
+   "customerId": 53,
+   "amount": 420000
+  },
+  {
+   "customerId": 54,
+   "amount": 580000
+  },
+  {
+   "customerId": 55,
+   "amount": 630000
+  },
+  {
+   "customerId": 56,
+   "amount": 420000
+  },
+  {
+   "customerId": 57,
+   "amount": 240000
+  },
+  {
+   "customerId": 58,
+   "amount": 400000
+  },
+  {
+   "customerId": 59,
+   "amount": 680000
+  },
+  {
+   "customerId": 60,
+   "amount": 1050000
+  }
+ ]
+}

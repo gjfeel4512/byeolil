@@ -11,7 +11,7 @@ const ROWS: [string, string, (s: Score) => string][] = [
   ['오탐', '1인당 30일 기준', (s) => `${s.falseAlertsPer30Days.toFixed(1)}회`],
 ]
 
-export function Admin({ customers, onSelect }: { customers: Customer[]; onSelect: (id: number) => void }) {
+export function Admin({ customers, id, onSelect }: { customers: Customer[]; id: number; onSelect: (id: number) => void }) {
   const status = useApi<AdminStatus>('/admin/status')
   const cases = useApi<SafetyCase[]>('/admin/cases')
   const scores = useApi<Score[]>('/admin/evaluation')
@@ -39,7 +39,16 @@ export function Admin({ customers, onSelect }: { customers: Customer[]; onSelect
 
   return (
     <>
-      <h1>관리</h1>
+      <h1>시연 관리</h1>
+      <section className="card">
+        <h2>사용자 화면으로 볼 사람</h2>
+        <div className="actions">
+          <select aria-label="사용자 선택" value={id} onChange={(e) => onSelect(Number(e.target.value))}>
+            {customers.map((c) => <option key={c.id} value={c.id}>{c.name} ({c.birthYear}년생)</option>)}
+          </select>
+          <a className="button" href="#home">사용자 화면 열기</a>
+        </div>
+      </section>
       <section className="card">
         <h2>시연 시계</h2>
         <p className="clock">{dayTime(s.now)}</p>
@@ -70,7 +79,7 @@ export function Admin({ customers, onSelect }: { customers: Customer[]; onSelect
           <ul className="cases">
             {cases.data?.map((c) => (
               <li key={c.id}>
-                <a href="#history" onClick={() => onSelect(c.customerId)}>
+                <a href="#care" onClick={() => onSelect(c.customerId)}>
                   <span><b>{name(c.customerId)}</b><small>{CODE[c.code]} · {dayTime(c.openedAt)}</small></span>
                   <span className={`badge ${STATUS[c.status].tone}`}>{STATUS[c.status].label}</span>
                 </a>

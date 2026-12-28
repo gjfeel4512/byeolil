@@ -17,3 +17,6 @@ byeolil:
   snooze-days: 3             # 같은 사유로 다시 묻지 않는 기간
   max-send-attempts: 3
   mock-fail-first-prefix: "010-0000-2"   # 이 번호대는 첫 발송이 일부러 실패한다(재시도 확인용)
+  agent:
+    url: http://127.0.0.1:11434
+    model: qwen3:8b

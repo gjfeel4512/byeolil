@@ -1,0 +1,144 @@
+package com.byeolil.agent;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.byeolil.agent.AgentService.Action;
+import com.byeolil.agent.AgentService.Turn;
+import com.byeolil.domain.CaseStatus;
+import com.byeolil.mapper.CaseMapper;
+import com.byeolil.mapper.CustomerMapper;
+import com.byeolil.service.CaseService;
+import com.byeolil.service.SimulationService;
+import com.byeolil.web.IngestController;
+import com.byeolil.web.IngestController.CustomerIn;
+import com.byeolil.web.IngestController.GuardianIn;
+import com.byeolil.web.IngestController.Period;
+import com.byeolil.web.IngestController.TxBatch;
+import com.byeolil.web.IngestController.TxIn;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
+
+/** 언어 모델은 가짜로 바꿔, 모델이 무엇을 답하든 지켜져야 하는 것만 확인한다. */
+@SpringBootTest(properties = "spring.datasource.url=jdbc:h2:mem:agent;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH")
+@ActiveProfiles("test")
+class AgentServiceTest {
+
+    private static final LocalDate END = LocalDate.of(2026, 9, 30);
+    @Autowired AgentTools tools;
+    @Autowired IngestController ingest;
+    @Autowired CustomerMapper customers;
+    @Autowired CaseMapper cases;
+    @Autowired CaseService caseService;
+    @Autowired SimulationService simulation;
+    private final List<Map<String, Object>> seen = new ArrayList<>();
+
+    @BeforeEach
+    void load() {
+        ingest.customers(List.of(new CustomerIn(1, "가", 1950, "서울", "010-0000-0001",
+                List.of(new GuardianIn("나", "자녀", "010-0000-1001")))));
+        List<TxIn> list = new ArrayList<>();
+        for (int i = 0; i <= 40; i++) {
+            list.add(new TxIn("A" + i, 1, END.minusDays(i).atTime(12, 0), i < 7 ? 20_000 : 10_000, "마트", "가게"));
+        }
+        ingest.transactions(new TxBatch(list));
+        ingest.finish(new Period(END.minusDays(40), END.minusDays(5), END, END.plusDays(1)));
+    }
+
+    /** 준비한 답을 차례로 돌려주는 가짜 모델. */
+    @SafeVarargs
+    private AgentService.Reply ask(String text, Map<String, Object>... answers) {
+        var queue = new ArrayList<>(List.of(answers));
+        ChatModel fake = (messages, specs) -> {
+            seen.clear();
+            seen.addAll(messages);
+            if (queue.isEmpty()) {
+                throw new IllegalStateException("모델 꺼짐");
+            }
+            return queue.size() == 1 ? queue.get(0) : queue.remove(0);
+        };
+        return new AgentService(fake, tools, customers, cases, simulation).reply(1, List.of(new Turn("user", text)));
+    }
+
+    private static Map<String, Object> say(String text) {
+        return Map.of("role", "assistant", "content", text);
+    }
+
+    private static Map<String, Object> call(String name, Map<String, Object> args) {
+        return Map.of("role", "assistant", "content", "",
+                "tool_calls", List.of(Map.of("function", Map.of("name", name, "arguments", args))));
+    }
+
+    @Test
+    void 위급한_말은_모델이_꺼져_있어도_119와_보호자_버튼을_띄운다() {
+        for (String s : List.of("살려줘", "나 쓰러졌어", "숨이 안 쉬어져", "가슴이 너무 아파", "넘어졌는데 못 일어나겠어")) {
+            assertThat(ask(s).actions()).as(s).containsExactly(Action.CALL_119, Action.HELP);
+        }
+        assertThat(ask("그냥 죽고 싶어").actions()).contains(Action.CALL_109, Action.CALL_119);
+    }
+
+    @Test
+    void 도움을_말하면_모델이_도구를_안_불러도_버튼을_띄우고_직접_알리지는_않는다() {
+        assertThat(ask("좀 도와줘", say("네")).actions()).containsExactly(Action.HELP);
+        assertThat(ask("무서워", call("propose_help", Map.of()), say("버튼을 눌러 주세요")).actions())
+                .containsExactly(Action.HELP);
+        assertThat(cases.findActive(1)).isNull();
+    }
+
+    @Test
+    void 별일_없다는_말은_진행_중인_확인이_있을_때만_버튼이_되고_자동으로_닫지_않는다() {
+        assertThat(ask("별일 없어", call("propose_safe", Map.of()), say("다행이에요")).actions()).isEmpty();
+        caseService.requestHelp(1, simulation.now());
+        var reply = ask("이제 괜찮아", say("다행이에요"));
+        assertThat(reply.actions()).containsExactly(Action.SAFE);
+        assertThat(reply.caseId()).isEqualTo(cases.findActive(1).id());
+        assertThat(cases.findActive(1).status()).isEqualTo(CaseStatus.GUARDIAN_NOTIFIED);
+    }
+
+    @Test
+    void 소비_합계는_서버가_계산해_모델에_넘긴다() {
+        ask("일주일 동안 얼마 썼어?", call("get_spending", Map.of("days", 8)), say("알려 드렸어요"));
+        // 시계는 10-01 08:00이라 최근 8일은 9-24~10-01, 결제는 2만원씩 7건이다
+        assertThat(seen.get(seen.size() - 1).get("content").toString())
+                .contains("합계 140,000원, 7건").contains("직전 8일 합계 80,000원, 그때보다 60,000원 늘었음");
+    }
+
+    @Test
+    void 모델이_꺼졌거나_도구만_계속_부르면_안내_문구로_끝난다() {
+        assertThat(ask("안녕").text()).contains("잠시 뒤에");
+        assertThat(ask("안녕", call("get_status", Map.of())).text()).contains("잠시 뒤에");
+    }
+
+    @Test
+    void 짧은_부탁은_모델_없이_답하고_정보를_묻는_말은_모델로_넘긴다() {
+        assertThat(ask("보호자한테 연락해줘").actions()).containsExactly(Action.HELP);
+        assertThat(ask("나 별일 없어").text()).contains("다행");
+        var info = ask("내 보호자 알려줘", say("나님이에요"));
+        assertThat(info.actions()).isEmpty();
+        assertThat(info.text()).isEqualTo("나님이에요");
+        assertThat(ask("내 예산 괜찮아?", say("넉넉해요")).text()).isEqualTo("넉넉해요");
+    }
+
+    @Test
+    void 모델_답에서_한자와_없는_버튼_안내를_지운다() {
+        assertThat(ask("보호자가 누구야?", say("김민수叔叔(자녀)예요. 버튼을 눌러 주세요.")).text()).isEqualTo("김민수(자녀)예요.");
+        assertThat(ask("음", say("버튼을 눌러 주세요.")).text()).contains("잠시 뒤에");
+    }
+
+    @Test
+    void 약과_투자_질문은_모델에_맡기지_않고_소비_질문은_막지_않는다() {
+        for (String q : List.of("두통약 뭐 먹을까?", "혈압약 더 먹어도 돼?", "머리가 아파", "요즘 어지러워")) {
+            assertThat(ask(q, say("모델")).text()).as(q).contains("병원");
+        }
+        assertThat(ask("주식 뭐 살까?", say("모델")).text()).contains("권해 드릴 수 없어요");
+        for (String q : List.of("약국에서 얼마 썼어?", "내 주식 계좌 얼마야?", "병원비 얼마나 나왔어?")) {
+            assertThat(ask(q, say("모델")).text()).as(q).isEqualTo("모델");
+        }
+    }
+}

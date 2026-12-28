@@ -34,6 +34,15 @@ export type Score = {
   byType: Record<string, { detected: number; total: number }>
 }
 
+export type AccountType = 'CHECKING' | 'SAVING' | 'INVEST' | 'LOAN'
+export type Account = { id: number; customerId: number; type: AccountType; name: string; balance: number }
+export type Money = {
+  now: string; accounts: Account[]; assets: number; debts: number; net: number; spent: number; previousSpent: number
+  budget: number | null; categories: { name: string; amount: number }[]; months: { month: string; amount: number }[]
+}
+export type AgentAction = 'CALL_119' | 'CALL_109' | 'HELP' | 'SAFE'
+export type AgentReply = { text: string; actions: AgentAction[]; caseId: number | null }
+
 export async function api<T = void>(path: string, method = 'GET', body?: unknown): Promise<T> {
   let res: Response
   try {
