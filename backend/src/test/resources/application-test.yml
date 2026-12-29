@@ -1,1 +1,2 @@
 spring.datasource.url: jdbc:h2:mem:test;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1
+byeolil.admin-password: test-admin   # 테스트에서만 쓰는 값 secret-ok

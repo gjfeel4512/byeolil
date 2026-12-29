@@ -154,6 +154,41 @@ class AgentServiceTest {
     }
 
     @Test
+    void 화면_설정을_부탁해도_보호자_버튼을_띄우지_않는다() {
+        for (String q : List.of("화이트 모드로 변경해줘", "다크모드 화이트 모드 변경 가능해?", "글씨 크게 해줘")) {
+            var r = ask(q, call("propose_help", Map.of()), say("버튼을 눌러 주세요!"));
+            assertThat(r.actions()).as(q).isEmpty();
+            assertThat(r.text()).as(q).contains("바꿀 수 없어요");
+        }
+    }
+
+    @Test
+    void 앱이_모르는_것은_모델이_지어내지_못하게_정해진_말로_답한다() {
+        for (String q : List.of("오늘 날씨 어때?", "비밀번호 바꿔줘", "뉴스 알려줘")) {
+            assertThat(ask(q, say("오늘은 흐려요")).text()).as(q).contains("수 없어요");
+        }
+        assertThat(ask("안녕", say("따뜻하게 다раИ세요")).text()).isEqualTo("따뜻하게 다세요");
+    }
+
+    @Test
+    void 모델이_스스로_띄운_보호자_버튼은_무슨_버튼인지_정해진_말로_알린다() {
+        var r = ask("노래 틀어줘", call("propose_help", Map.of()), say("틀어 드릴게요. 버튼을 눌러 주세요!"));
+        assertThat(r.actions()).containsExactly(Action.HELP);
+        assertThat(r.text()).contains("보호자에게 바로 알림이 가요").doesNotContain("틀어 드릴게요");
+    }
+
+    @Test
+    void 모델이_도구를_부르지_않아도_분류별_금액과_지난달_비교를_알고_있다() {
+        ask("마트에서 얼마 썼어?", say("네"));
+        // 시계는 10-01 08:00. 9월은 1~23일 1만원씩, 24~30일 2만원씩이다
+        assertThat(seen.get(0).get("content").toString()).contains("- 마트: 이번 달 0원, 지난달 같은 날까지 0원(이번 달이 같음), 지난달 전체 370,000원",
+                "보호자: 나(자녀)");
+        simulation.nextDay();
+        assertThat(tools.money(1)).contains("이번 달 소비 0원");
+        simulation.reset();
+    }
+
+    @Test
     void 약과_투자_질문은_모델에_맡기지_않고_소비_질문은_막지_않는다() {
         for (String q : List.of("두통약 뭐 먹을까?", "혈압약 더 먹어도 돼?", "머리가 아파", "요즘 어지러워")) {
             assertThat(ask(q, say("모델")).text()).as(q).contains("병원");

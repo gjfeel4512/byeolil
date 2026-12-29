@@ -18,7 +18,7 @@ import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.test.context.ActiveProfiles;
 
 /** 실제 HTTP로 로그인과 권한을 확인한다. */
-@SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT, properties = {"byeolil.admin-password=test-admin",
+@SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT, properties = {
         "spring.datasource.url=jdbc:h2:mem:security;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1"})
 @ActiveProfiles("test")
 class SecurityTest {
@@ -92,6 +92,18 @@ class SecurityTest {
         assertThat(status(c, "POST", "/ingest/members")).isEqualTo(403);
         assertThat(status(c, "POST", "/logout")).isEqualTo(204);
         assertThat(status(c, "GET", "/customers/1/money")).isEqualTo(401);
+    }
+
+    @Test
+    void 시연_비밀번호를_바꾸면_예전_것으로는_들어갈_수_없다() throws Exception {
+        String basic = "Basic " + Base64.getEncoder().encodeToString("admin:test-admin".getBytes());
+        for (String[] change : new String[][] {{"new-pw", "pw"}, {"pw", "new-pw"}}) {
+            assertThat(call(HttpClient.newHttpClient(), "POST", "/ingest/password", "application/json",
+                    "{\"password\":\"" + change[0] + "\"}", "Authorization", basic).statusCode()).isEqualTo(200);
+            login("one", change[0], 204);
+            login("one", change[1], 401);
+        }
+        assertThat(status(login("one", "pw", 204), "POST", "/ingest/password")).isEqualTo(403);
     }
 
     @Test

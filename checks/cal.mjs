@@ -1,0 +1,28 @@
+import assert from 'node:assert'
+import { launch, errs, open, req, get as g } from './lib.mjs'
+const b = await launch()
+const get = u => g('user5', '/customers/5' + u)
+const before = await get('/money')
+const p = await open(390, 844, '#calendar', { hasTouch: true, isMobile: true, deviceScaleFactor: 2 }, 'user5')
+const btn = n => p.getByRole('button', { name: n, exact: true })
+await p.getByRole('heading', { name: '2026년 11월' }).waitFor(); assert(await btn('다음 달').isDisabled())
+// 추가 → 수정(지출→수입) → 삭제
+await p.getByRole('button', { name: /^11월 20일/ }).tap(); await btn('내역 추가').tap()
+await p.getByLabel('금액').fill('12000'); await p.getByLabel('내용').fill('시장 과일'); await p.screenshot({ path: 'cal-form.png', fullPage: true }); await btn('저장').tap()
+await p.getByRole('button', { name: /시장 과일 12,000원/ }).waitFor()
+assert.equal((await get('/money')).spent, before.spent + 12000)
+await p.getByRole('button', { name: /시장 과일/ }).tap(); await p.getByLabel('종류').selectOption('INCOME'); await p.getByLabel('날짜').fill('2026-11-21'); await btn('저장').tap()
+await p.getByRole('heading', { name: /11월 21일/ }).waitFor(); await p.getByRole('button', { name: /시장 과일 \+12,000원/ }).waitFor()
+assert.equal((await get('/money')).spent, before.spent)
+await p.screenshot({ path: 'cal.png', fullPage: true })
+await p.getByRole('button', { name: /시장 과일/ }).tap(); await btn('삭제').tap(); await btn('정말 삭제할게요').tap(); await p.getByRole('button', { name: /시장 과일/ }).waitFor({ state: 'detached' })
+// 카드 결제는 분류만
+const card = (await get('/ledger')).entries.find(e => e.source === 'CARD'); const d = Number(card.at.slice(8, 10))
+await p.getByRole('button', { name: new RegExp(`^11월 ${d}일`) }).tap(); await p.locator('.item').first().tap()
+assert.equal(await p.getByLabel('금액').count(), 0); await p.getByLabel('분류').selectOption('선물/모임'); await p.getByLabel('메모').fill('테스트'); await btn('저장').tap(); await p.getByText('선물/모임 · 테스트').waitFor()
+await req('user5', '/customers/5/ledger/card/' + card.id, 'PUT', { category: card.category, memo: '' })
+await btn('이전 달').tap(); await p.getByRole('heading', { name: '2026년 10월' }).waitFor()
+const r = await req('user5', '/customers/5/ledger', 'POST', { kind: 'EXPENSE', date: '2027-01-01', amount: 1, category: '기타', title: 'x' }); assert.equal(r.status, 409)
+assert.deepEqual((await get('/money')).categories, before.categories)
+await b.close(); assert.deepEqual(errs, [])
+console.log('달력 통과')

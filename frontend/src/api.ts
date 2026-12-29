@@ -47,7 +47,7 @@ export type Money = {
   now: string; accounts: Account[]; assets: number; debts: number; net: number; spent: number; previousSpent: number
   budget: number | null; categories: { name: string; amount: number }[]; months: { month: string; amount: number }[]; recent: Entry[]
 }
-export type Route = 'CRISIS' | 'EMERGENCY' | 'MEDICAL' | 'INVEST' | 'SHORT' | 'MODEL' | 'FAILED'
+export type Route = 'CRISIS' | 'EMERGENCY' | 'MEDICAL' | 'INVEST' | 'SETTING' | 'OUTSIDE' | 'SHORT' | 'MODEL' | 'FAILED'
 export type AgentLogs = {
   stats: { route: Route; count: number; avgMillis: number }[]
   rows: { id: number; conversation: string; askedAt: string; question: string; answer: string; route: Route; tools: string; actions: string; millis: number }[]

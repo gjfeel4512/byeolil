@@ -14,4 +14,5 @@ if [ ! -f /state/.members ]; then
   python ml/load_members.py
   touch /state/.members
 fi
+python ml/load_members.py --password
 echo "데이터 준비 완료"

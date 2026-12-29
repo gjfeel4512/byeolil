@@ -1,5 +1,6 @@
 spring:
   application.name: byeolil
+  config.import: "optional:file:../.env[.properties]"   # VS Code로 실행할 때. Docker는 환경변수로 받는다
   datasource:
     # DB 파일은 OneDrive 동기화와 부딪히지 않도록 사용자 홈에 둔다
     url: jdbc:h2:file:${user.home}/.byeolil/db/byeolil;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH
@@ -18,7 +19,7 @@ mybatis:
     map-underscore-to-camel-case: true
     arg-name-based-constructor-auto-mapping: true
 byeolil:
-  admin-password: byeolil-admin   # 시연용 기본값. 환경변수 BYEOLIL_ADMIN_PASSWORD로 바꾼다
+  admin-password: ${BYEOLIL_ADMIN_PASSWORD}   # .env에 적는다
   self-check-hours: 6        # 본인 확인을 기다리는 시간
   snooze-days: 3             # 같은 사유로 다시 묻지 않는 기간
   max-send-attempts: 3

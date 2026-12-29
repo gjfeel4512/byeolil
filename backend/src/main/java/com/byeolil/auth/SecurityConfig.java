@@ -36,6 +36,9 @@ public class SecurityConfig {
     @Bean
     UserDetailsService users(MemberMapper members, PasswordEncoder encoder,
                              @Value("${byeolil.admin-password}") String adminPassword) {
+        if (adminPassword.isBlank()) {
+            throw new IllegalStateException(".env의 BYEOLIL_ADMIN_PASSWORD가 비어 있습니다.");
+        }
         String adminHash = encoder.encode(adminPassword);
         return loginId -> {
             if (ADMIN.equals(loginId)) {

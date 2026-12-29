@@ -1,0 +1,12 @@
+{
+  "name": "byeolil-checks",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node run.mjs check",
+    "ask": "node run.mjs ask"
+  },
+  "dependencies": {
+    "playwright-core": "^1.66.1"
+  }
+}

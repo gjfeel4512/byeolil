@@ -14,6 +14,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.springframework.stereotype.Component;
 
 /**
@@ -30,7 +31,7 @@ public class AgentTools {
             spec("get_status", "지금 안부 상태를 본다: 결제가 없던 일수, 진행 중인 안부 확인, 최근 결제", Map.of()),
             spec("get_spending", "최근 N일의 소비 합계, 건수, 분류별 금액, 그 직전 같은 기간의 합계를 본다",
                     Map.of("days", Map.of("type", "integer", "description", "1~90. 일주일은 7, 한 달은 30"))),
-            spec("get_money", "자산, 빚, 순자산, 계좌별 잔액, 이번 달 소비와 예산을 본다", Map.of()),
+            spec("get_money", "자산, 빚, 순자산, 계좌별 잔액, 이번 달 소비와 분류별 금액(병원비, 식비 등), 예산, 지난달과의 비교를 본다", Map.of()),
             spec("get_guardians", "등록된 보호자의 이름과 관계를 본다", Map.of()),
             spec(PROPOSE_SAFE, "사용자가 무사하다고 말했을 때 '별일 없어요' 버튼을 화면에 띄운다", Map.of()),
             spec(PROPOSE_HELP, "사용자가 도움이 필요하다고 말했을 때 보호자 알림 버튼을 화면에 띄운다", Map.of()));
@@ -60,13 +61,19 @@ public class AgentTools {
                         "required", List.copyOf(properties.keySet()))));
     }
 
+    /** 모델이 도구를 부르지 않고 짐작으로 답하는 일이 있어, 자주 묻는 사실은 매번 함께 넘긴다. */
+    String facts(long customerId, LocalDateTime now) {
+        return String.join("\n", money(customerId), run("get_guardians", Map.of(), customerId, now), status(customerId));
+    }
+
     String run(String name, Map<?, ?> args, long customerId, LocalDateTime now) {
         return switch (name) {
             case "get_status" -> status(customerId);
             case "get_spending" -> spending(customerId, args.get("days"), now);
             case "get_money" -> money(customerId);
             case "get_guardians" -> customers.guardians(customerId).stream()
-                    .map(g -> g.name() + "(" + g.relation() + ")").collect(Collectors.joining(", ", "보호자: ", ""));
+                    .map(g -> g.name() + "(" + g.relation() + ")").collect(Collectors.collectingAndThen(Collectors.joining(", "),
+                            x -> "보호자: " + (x.isEmpty() ? "등록된 사람 없음" : x)));
             case PROPOSE_SAFE, PROPOSE_HELP -> "버튼을 띄웠다. 아직 처리된 것은 없다. 버튼을 눌러 달라고 짧게 안내할 것.";
             default -> "없는 도구입니다.";
         };
@@ -89,16 +96,35 @@ public class AgentTools {
         return "%s\n%s\n최근 결제: %s".formatted(check, gap, recent.isEmpty() ? "없음" : recent);
     }
 
-    private String money(long customerId) {
+    String money(long customerId) {
         var m = moneyService.of(customerId);
         String accounts = m.accounts().stream().map(a -> "%s %,d원%s".formatted(a.name(), a.balance(),
                 a.type() == Account.Type.LOAN ? "(빚)" : "")).collect(Collectors.joining(", "));
         String budget = m.budget() == null ? "예산을 정하지 않음"
                 : m.spent() > m.budget() ? "예산 %,d원을 %,d원 넘음".formatted(m.budget(), m.spent() - m.budget())
                 : "예산 %,d원 중 %,d원 남음".formatted(m.budget(), m.budget() - m.spent());
-        return "순자산 %,d원 (자산 %,d원, 빚 %,d원)\n계좌: %s\n이번 달 소비 %,d원, %s\n지난달 같은 날까지 소비 %,d원"
+        LocalDate month = m.now().toLocalDate().withDayOfMonth(1);
+        List<Entry> lastMonth = expenses(customerId, month.minusMonths(1), month);
+        Map<String, Long> whole = byCategory(lastMonth);
+        Map<String, Long> sameDay = byCategory(lastMonth.stream()
+                .filter(e -> !e.at().isAfter(m.now().minusMonths(1))).toList());
+        Map<String, Long> current = m.categories().stream()
+                .collect(Collectors.toMap(MoneyService.Category::name, MoneyService.Category::amount));
+        String categories = Stream.concat(m.categories().stream().map(MoneyService.Category::name),
+                        whole.keySet().stream().filter(k -> !current.containsKey(k)).sorted())
+                .map(k -> {
+                    long a = current.getOrDefault(k, 0L);
+                    long b = sameDay.getOrDefault(k, 0L);
+                    return "- %s: 이번 달 %,d원, 지난달 같은 날까지 %,d원(이번 달이 %s), 지난달 전체 %,d원".formatted(k, a, b,
+                            a == b ? "같음" : "%,d원 %s".formatted(Math.abs(a - b), a > b ? "많음" : "적음"),
+                            whole.getOrDefault(k, 0L));
+                }).collect(Collectors.joining("\n"));
+        long diff = m.spent() - m.previousSpent();
+        return ("순자산 %,d원 (자산 %,d원, 빚 %,d원)\n계좌: %s\n이번 달 소비 %,d원, %s\n분류별 소비:\n%s\n"
+                + "지난달 같은 날까지 소비 %,d원. 이번 달이 그때보다 %,d원 %s\n지난달 한 달 전체 소비 %,d원")
                 .formatted(m.net(), m.assets(), m.debts(), accounts.isEmpty() ? "없음" : accounts, m.spent(), budget,
-                        m.previousSpent());
+                        categories.isEmpty() ? "없음" : categories, m.previousSpent(), Math.abs(diff),
+                        diff > 0 ? "많음" : diff < 0 ? "적음" : "차이 없음", m.months().get(m.months().size() - 2).amount());
     }
 
     private String spending(long customerId, Object rawDays, LocalDateTime now) {
@@ -117,6 +143,10 @@ public class AgentTools {
         return "%s ~ %s (%d일): 합계 %,d원, %d건\n많이 쓴 분류: %s\n직전 %d일 합계 %,d원, 그때보다 %,d원 %s".formatted(
                 from, now.toLocalDate(), days, sum, current.size(), categories.isEmpty() ? "없음" : categories,
                 days, sum(before), Math.abs(diff), diff > 0 ? "늘었음" : diff < 0 ? "줄었음" : "차이 없음");
+    }
+
+    private static Map<String, Long> byCategory(List<Entry> list) {
+        return list.stream().collect(Collectors.groupingBy(Entry::category, Collectors.summingLong(Entry::amount)));
     }
 
     private List<Entry> expenses(long customerId, LocalDate from, LocalDate toExclusive) {

@@ -183,6 +183,16 @@ public class IngestController {
         return Map.of("logins", created, "cards", connected);
     }
 
+    public record PasswordIn(@NotBlank String password) {
+    }
+
+    /** .env에서 바꾼 시연 비밀번호를 이미 만든 계정 모두에 적용한다. */
+    @PostMapping("/password")
+    @Transactional
+    public Map<String, Integer> password(@Valid @RequestBody PasswordIn in) {
+        return Map.of("logins", members.changeAll(encoder.encode(in.password())));
+    }
+
     /** 적재를 마치고 과거 구간을 집계·탐지한 뒤 가상 시계를 시연 시작점에 맞춘다. */
     @PostMapping("/finish")
     public Map<String, Integer> finish(@RequestBody Period p) {

@@ -48,6 +48,13 @@ public class AgentService {
     private static final Pattern INVEST = Pattern.compile(
             "(주식|코인|펀드|종목).{0,12}(살까|사도|사야|팔까|팔아|추천|오를|투자할)");
 
+    // 별이가 바꿀 수 없는 화면 설정. 모델에 맡기면 할 수 있는 척하거나 엉뚱한 버튼을 띄운다
+    private static final Pattern SETTING = Pattern.compile(
+            "(다크|화이트|라이트|블랙|밝은|어두운|야간)\\s*(모드|화면|테마)|(글씨|글자|폰트)\\s*(크기|를|을|좀)?\\s*(크게|작게|키워|줄여|바꿔|변경)");
+    private static final Pattern PASSWORD = Pattern.compile("비밀번호|비번|로그인|회원\\s*(가입|탈퇴)");
+    // 앱에 없는 정보. 모델은 모른다고 하지 않고 지어낸다
+    private static final Pattern OUTSIDE = Pattern.compile("날씨|기온|미세\\s*먼지|뉴스|환율|운세|로또");
+
     /** 이보다 짧은 부탁이나 안부 대답은 뜻이 분명하므로 모델을 거치지 않고 정해진 말로 답한다. */
     private static final int SHORT = 14;
 
@@ -117,6 +124,22 @@ public class AgentService {
                     EnumSet.noneOf(Action.class), caseId);
         }
 
+        if (SETTING.matcher(last).find()) {
+            trace.route = Route.SETTING;
+            return new Reply("화면 색과 글자 크기는 제가 바꿀 수 없어요. 휴대폰이나 컴퓨터의 화면 설정을 바꾸면 별일도 따라서 바뀌어요.",
+                    EnumSet.noneOf(Action.class), caseId);
+        }
+
+        if (PASSWORD.matcher(last).find()) {
+            trace.route = Route.SETTING;
+            return new Reply("계정과 비밀번호는 제가 바꿀 수 없어요. 아직 앱에서 바꾸는 기능도 없어요.", EnumSet.noneOf(Action.class), caseId);
+        }
+        if (OUTSIDE.matcher(last).find()) {
+            trace.route = Route.OUTSIDE;
+            return new Reply("그건 제가 알 수 없어요. 저는 소비, 자산, 안부에 대해서만 알려 드릴 수 있어요.",
+                    EnumSet.noneOf(Action.class), caseId);
+        }
+
         Set<Action> actions = EnumSet.noneOf(Action.class);
         if (HELP.matcher(last).find()) {
             actions.add(Action.HELP);
@@ -133,6 +156,7 @@ public class AgentService {
             return new Reply(active == null ? "다행이에요! 오늘도 편안한 하루 보내세요."
                     : "다행이에요! 아래 버튼을 눌러 주시면 안부 확인을 마칠게요.", actions, caseId);
         }
+        boolean asked = actions.contains(Action.HELP);
         String text;
         try {
             text = converse(customer, turns, active != null, actions, trace.tools);
@@ -142,6 +166,10 @@ public class AgentService {
             text = actions.isEmpty() ? "지금은 제가 대답하기 어려워요. 잠시 뒤에 다시 말을 걸어 주세요."
                     : "아래 버튼을 눌러 주세요.";
         }
+        if (!asked && actions.contains(Action.HELP)) {
+            // 사용자가 도움을 말하지 않았는데 모델이 띄운 버튼이다. 무슨 버튼인지 모르고 누르지 않게 정해진 말로 알린다
+            text = "혹시 도움이 필요하신가요? 그렇다면 아래 버튼을 눌러 주세요. 누르면 보호자에게 바로 알림이 가요.";
+        }
         return new Reply(text, actions, caseId);
     }
 
@@ -149,7 +177,8 @@ public class AgentService {
                             List<String> used) {
         LocalDateTime now = simulation.now();
         List<Map<String, Object>> messages = new ArrayList<>();
-        messages.add(Map.of("role", "system", "content", prompt(customer, now)));
+        messages.add(Map.of("role", "system", "content", prompt(customer, now)
+                + "\n지금 확인된 사실(이름과 숫자는 이것과 도구가 준 것만 쓰고, 없으면 모른다고 한다):\n" + tools.facts(customer.id(), now)));
         turns.forEach(t -> messages.add(Map.of("role", t.role(), "content", t.content())));
 
         for (int i = 0; i < MAX_ROUNDS; i++) {
@@ -180,7 +209,7 @@ public class AgentService {
 
     /** 모델이 섞어 쓰는 한자와 마크다운을 지우고, 화면에 버튼이 없으면 버튼을 누르라는 문장도 뺀다. */
     static String clean(String raw, boolean hasButton) {
-        String text = raw.replaceAll("(?s)<think>.*?</think>", "").replaceAll("[\\p{IsHan}*#]", "")
+        String text = raw.replaceAll("(?s)<think>.*?</think>", "").replaceAll("[\\p{IsHan}\\p{IsCyrillic}\\p{IsHiragana}\\p{IsKatakana}*#]", "")
                 .replace("써셨", "쓰셨").strip();
         if (!hasButton && text.contains("버튼")) {
             text = Arrays.stream(text.split("(?<=[.!?])\\s+")).filter(x -> !x.contains("버튼"))

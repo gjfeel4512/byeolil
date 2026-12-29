@@ -3,6 +3,7 @@ package com.byeolil.mapper;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Update;
 
 public interface MemberMapper {
 
@@ -22,4 +23,7 @@ public interface MemberMapper {
             """)
     int insert(@Param("loginId") String loginId, @Param("password") String password,
                @Param("customerId") long customerId);
+
+    @Update("UPDATE member SET password = #{password}")
+    int changeAll(String password);
 }

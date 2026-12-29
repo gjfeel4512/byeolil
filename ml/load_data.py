@@ -10,7 +10,18 @@ from pathlib import Path
 
 DATA = Path(__file__).resolve().parent.parent / "data"
 API = "http://127.0.0.1:8080/api/ingest"
-_LOGIN = f"admin:{os.environ.get('BYEOLIL_ADMIN_PASSWORD') or 'byeolil-admin'}"
+
+
+def secret(name):
+    """환경변수(Docker)나 프로젝트의 .env(VS Code)에서 비밀번호를 읽는다."""
+    env = DATA.parent / ".env"
+    lines = env.read_text(encoding="utf-8").splitlines() if env.exists() else []
+    saved = dict(x.split("=", 1) for x in lines if "=" in x and not x.startswith("#"))
+    return os.environ.get(name) or saved.get(name, "").strip() or sys.exit(
+        f"{name}이(가) 없습니다. .env.example을 .env로 복사하고 비밀번호를 정해 주세요.")
+
+
+_LOGIN = f"admin:{secret('BYEOLIL_ADMIN_PASSWORD')}"
 HEADERS = {"Content-Type": "application/json", "Authorization": "Basic " + base64.b64encode(_LOGIN.encode()).decode()}
 
 
