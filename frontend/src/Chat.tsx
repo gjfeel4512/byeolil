@@ -72,6 +72,7 @@ export function Chat({ id, name, onChange }: { id: number; name: string; onChang
   const button = (a: AgentAction, line: Line) => {
     if (a === 'CALL_119') return <a key={a} className="button danger" href="tel:119">119에 전화하기</a>
     if (a === 'CALL_109') return <a key={a} className="button" href="tel:109">109 상담전화</a>
+    if (a === 'CALL_112') return <a key={a} className="button danger" href="tel:112">112에 전화하기</a>
     if (a === 'HELP') return (
       <button key={a} className="danger" disabled={busy}
         onClick={() => act(`/customers/${id}/help`, '보호자에게 알렸어요. 안부 화면에서 확인할 수 있어요.')}>보호자에게 지금 알리기</button>

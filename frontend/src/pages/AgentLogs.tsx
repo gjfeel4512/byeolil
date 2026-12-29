@@ -3,7 +3,7 @@ import { useApi, type AgentLogs as Logs, type Route } from '../api'
 import { dayTime } from '../format'
 
 const ROUTE: Record<Route, string> = {
-  MODEL: 'AI 답변', SHORT: '짧은 정해진 답', EMERGENCY: '응급 안내', CRISIS: '위기 상담 안내',
+  MODEL: 'AI 답변', SHORT: '짧은 정해진 답', EMERGENCY: '응급 안내', CRISIS: '위기 상담 안내', SCAM: '사기 예방 안내',
   MEDICAL: '의료 안내', INVEST: '투자 안내', SETTING: '설정 안내', OUTSIDE: '모르는 내용 안내', FAILED: '답하지 못함',
 }
 const TOOL: Record<string, string> = {

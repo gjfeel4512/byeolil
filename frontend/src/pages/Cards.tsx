@@ -1,5 +1,6 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { api, useAction, useApi, type CardKind, type CardOverview, type SharedCard } from '../api'
+import { Byeol } from '../Byeol'
 import { dayTime, won } from '../format'
 import { MoneyInput } from '../MoneyInput'
 
@@ -36,7 +37,7 @@ export function Cards({ id }: { id: number }) {
   const canInvite = !data.minor && (kind === 'FAMILY' || !cards.some((c) => c.status === 'ACTIVE' || c.owner))
   return (
     <>
-      <section className="group">
+      <section className="group titled">
         <div className="switch" role="group" aria-label="카드 종류">
           {(Object.keys(KINDS) as CardKind[]).map((k) => (
             <button key={k} aria-pressed={k === kind} onClick={() => setPicked(k)}>
@@ -120,52 +121,59 @@ function Family(props: Props) {
   const left = card.monthlyLimit === null ? 0 : card.monthlyLimit - card.spent
   const editing = limit !== undefined
   return (
-    <>
-      <section className="card">
-        <div className="row">
-          <h2>{card.owner ? `${card.other}님의 카드` : '내 카드'}</h2>
-          <span className={`badge ${card.suspended ? 'alert' : 'warn'}`}>{card.suspended ? '사용 중지됨' : '사용 중'}</span>
-        </div>
-        <div className="head">
-          <p className="note">이번 달 쓴 돈</p>
-          <p className="amount">{won(card.spent)}</p>
-          {card.monthlyLimit !== null ? (
-            <>
-              <div className={`meter ${left < 0 ? 'over' : ''}`}><i style={{ width: `${Math.min(100, card.spent / card.monthlyLimit * 100)}%` }} /></div>
-              <p>한도 {won(card.monthlyLimit)} 중 {won(Math.max(0, left))} 남았어요</p>
-            </>
-          ) : <p className="note">한 달 한도가 없어요.</p>}
-        </div>
-        {card.owner && !editing && (
-          <div className="actions">
-            <button className={card.suspended ? 'primary' : 'danger'} disabled={action.busy}
-              onClick={() => control(!card.suspended, card.monthlyLimit)}>{card.suspended ? '다시 사용하게 하기' : '카드 사용 중지'}</button>
-            <button onClick={() => setLimit(card.monthlyLimit)}>한도 바꾸기</button>
+    <div className="panes lead">
+      <div className="stack stick">
+        <section className="card">
+          <div className={`plate ${card.suspended ? 'off' : ''}`} aria-hidden="true">
+            <span>체크카드<b>{card.owner ? card.other : '내 카드'}</b></span><Byeol size={56} />
           </div>
-        )}
-        {card.owner && editing && (
-          <form className="inline" onSubmit={async (e) => {
-            e.preventDefault()
-            if (await control(card.suspended, limit)) setLimit(undefined)
-          }}>
-            <label>한 달 한도 (원)<MoneyInput value={limit} onChange={setLimit} /></label>
-            <div className="actions">
-              <button className="primary" disabled={action.busy}>저장</button>
-              <button type="button" onClick={() => setLimit(undefined)}>취소</button>
-              {card.monthlyLimit !== null && (
-                <button type="button" disabled={action.busy} onClick={async () => {
-                  if (await control(card.suspended, null)) setLimit(undefined)
-                }}>한도 없애기</button>
-              )}
+          <div className="row">
+            <h2>{card.owner ? `${card.other}님의 카드` : '내 카드'}</h2>
+            <span className={`badge ${card.suspended ? 'alert' : 'warn'}`}>{card.suspended ? '사용 중지됨' : '사용 중'}</span>
+          </div>
+          <div className="head">
+            <p className="note">이번 달 쓴 돈</p>
+            <p className="amount">{won(card.spent)}</p>
+            {card.monthlyLimit !== null ? (
+              <>
+                <div className={`meter ${left < 0 ? 'over' : ''}`}><i style={{ width: `${Math.min(100, card.spent / card.monthlyLimit * 100)}%` }} /></div>
+                <p>한도 {won(card.monthlyLimit)} 중 {won(Math.max(0, left))} 남았어요</p>
+              </>
+            ) : <p className="note">한 달 한도가 없어요.</p>}
+          </div>
+          {card.owner && !editing && (
+            <div className="actions fill">
+              <button className={card.suspended ? 'primary' : 'danger'} disabled={action.busy}
+                onClick={() => control(!card.suspended, card.monthlyLimit)}>{card.suspended ? '다시 사용하게 하기' : '카드 사용 중지'}</button>
+              <button onClick={() => setLimit(card.monthlyLimit)}>한도 바꾸기</button>
             </div>
-          </form>
-        )}
-        {!card.owner && !card.grownUp && <p className="note">{card.other}님이 이 카드의 내역을 보고 한도와 사용 중지를 정할 수 있어요.</p>}
-      </section>
-      {!card.owner && <Pay {...props} />}
-      <Payments card={card} />
-      <Log {...props}>{(card.owner || card.grownUp) && <End {...props} />}</Log>
-    </>
+          )}
+          {card.owner && editing && (
+            <form className="inline" onSubmit={async (e) => {
+              e.preventDefault()
+              if (await control(card.suspended, limit)) setLimit(undefined)
+            }}>
+              <label>한 달 한도 (원)<MoneyInput value={limit} onChange={setLimit} /></label>
+              <div className="actions">
+                <button className="primary" disabled={action.busy}>저장</button>
+                <button type="button" onClick={() => setLimit(undefined)}>취소</button>
+                {card.monthlyLimit !== null && (
+                  <button type="button" disabled={action.busy} onClick={async () => {
+                    if (await control(card.suspended, null)) setLimit(undefined)
+                  }}>한도 없애기</button>
+                )}
+              </div>
+            </form>
+          )}
+          {!card.owner && !card.grownUp && <p className="note">{card.other}님이 이 카드의 내역을 보고 한도와 사용 중지를 정할 수 있어요.</p>}
+        </section>
+        {!card.owner && <Pay {...props} />}
+      </div>
+      <div className="stack">
+        <Payments card={card} />
+        <Log {...props}>{(card.owner || card.grownUp) && <End {...props} />}</Log>
+      </div>
+    </div>
   )
 }
 
@@ -173,25 +181,29 @@ function Couple(props: Props) {
   const { card, path, action } = props
   const s = card.settlement!
   return (
-    <>
-      <section className="card">
-        <h2>{card.other}님과 함께 쓰는 카드</h2>
-        <div className="columns">
-          <div className="head"><p className="note">이번 달 함께 쓴 돈</p><p className="amount">{won(card.spent)}</p></div>
-          <div className="head">
-            <p className="note">{s.amount === 0 ? '정산할 돈' : s.receive ? `${card.other}님에게 받을 돈` : `${card.other}님에게 줄 돈`}</p>
-            <p className="amount">{won(s.amount)}</p>
+    <div className="panes lead">
+      <div className="stack stick">
+        <section className="card">
+          <h2>{card.other}님과 함께 쓰는 카드</h2>
+          <div className="columns">
+            <div className="head"><p className="note">이번 달 함께 쓴 돈</p><p className="amount">{won(card.spent)}</p></div>
+            <div className="head">
+              <p className="note">{s.amount === 0 ? '정산할 돈' : s.receive ? `${card.other}님에게 받을 돈` : `${card.other}님에게 줄 돈`}</p>
+              <p className="amount">{won(s.amount)}</p>
+            </div>
           </div>
-        </div>
-        {s.count > 0 && (s.receive || s.amount === 0
-          ? <div className="actions"><button className="primary" disabled={action.busy}
-              onClick={() => action.run(() => api(`${path}/settle`, 'POST', { amount: s.amount }))}>{s.amount ? '받았어요, 정산 끝내기' : '정산 끝내기'}</button></div>
-          : <p className="note">돈을 보낸 뒤 {card.other}님이 받았다고 확인하면 정산이 끝나요.</p>)}
-      </section>
-      <Pay {...props} />
-      <Payments card={card} />
-      <Log {...props}><End {...props} /></Log>
-    </>
+          {s.count > 0 && (s.receive || s.amount === 0
+            ? <div className="actions"><button className="primary" disabled={action.busy}
+                onClick={() => action.run(() => api(`${path}/settle`, 'POST', { amount: s.amount }))}>{s.amount ? '받았어요, 정산 끝내기' : '정산 끝내기'}</button></div>
+            : <p className="note">돈을 보낸 뒤 {card.other}님이 받았다고 확인하면 정산이 끝나요.</p>)}
+        </section>
+        <Pay {...props} />
+      </div>
+      <div className="stack">
+        <Payments card={card} />
+        <Log {...props}><End {...props} /></Log>
+      </div>
+    </div>
   )
 }
 

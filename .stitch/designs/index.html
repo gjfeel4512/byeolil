@@ -10,13 +10,14 @@
   p { margin: 0 0 24px; }
   main { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 24px; }
   figure { width: 390px; max-width: 100%; margin: 0; }
+  .web { width: 800px; }
   figcaption { padding-bottom: 8px; font-weight: 700; }
   img { display: block; width: 100%; height: auto; border-radius: 14px; }
 </style>
 </head>
 <body>
 <h1>Stitch 화면 시안</h1>
-<p>이름과 금액은 모두 가상입니다. 앱에는 아직 적용하지 않았습니다.</p>
+<p>이름과 금액은 모두 가상입니다.</p>
 <main>
   <figure><figcaption>홈</figcaption><img src="home.png" alt="홈 시안"></figure>
   <figure><figcaption>홈: 안부 확인 중</figcaption><img src="checkin.png" alt="안부 확인 중인 홈 시안"></figure>
@@ -24,6 +25,14 @@
   <figure><figcaption>자산</figcaption><img src="assets.png" alt="자산 시안"></figure>
   <figure><figcaption>소비</figcaption><img src="spend.png" alt="소비 시안"></figure>
   <figure><figcaption>가족 카드</figcaption><img src="card.png" alt="가족 카드 시안"></figure>
+</main>
+<h1 style="margin-top: 24px">웹(PC)</h1>
+<main>
+  <figure class="web"><figcaption>홈</figcaption><img src="web-home.png" alt="웹 홈 시안"></figure>
+  <figure class="web"><figcaption>달력</figcaption><img src="web-calendar.png" alt="웹 달력 시안"></figure>
+  <figure class="web"><figcaption>자산</figcaption><img src="web-assets.png" alt="웹 자산 시안"></figure>
+  <figure class="web"><figcaption>소비</figcaption><img src="web-spend.png" alt="웹 소비 시안"></figure>
+  <figure class="web"><figcaption>가족 카드</figcaption><img src="web-card.png" alt="웹 가족 카드 시안"></figure>
 </main>
 </body>
 </html>

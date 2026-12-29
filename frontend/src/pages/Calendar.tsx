@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { api, useAction, useApi, type Entry, type EntryKind, type LedgerMonth } from '../api'
-import { day, won } from '../format'
+import { day, minus, plus, short, won } from '../format'
 import { MoneyInput } from '../MoneyInput'
 import { signed } from '../TxList'
 
@@ -8,6 +8,7 @@ const CATEGORIES: Record<EntryKind, string[]> = {
   EXPENSE: ['식당', '카페', '편의점', '마트', '교통', '병원/약국', '온라인쇼핑', '주거/통신', '선물/모임', '기타'],
   INCOME: ['급여', '연금', '용돈', '이자', '기타'],
 }
+const KINDS: [EntryKind, string][] = [['EXPENSE', '지출'], ['INCOME', '수입']]
 type Form = {
   source: Entry['source']; id?: number; kind: EntryKind; date: string; amount: number | null; category: string; title: string; memo: string
 }
@@ -17,11 +18,6 @@ const shift = (month: string, by: number) => {
   const d = new Date(y, m - 1 + by, 1)
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`
 }
-/** 좁은 칸에 맞춘 금액. 정확한 값은 날짜를 누르면 나온다. */
-const short = (n: number) =>
-  n < 1000 ? String(n) : n < 10_000 ? `${Math.floor(n / 1000)}천` : n < 100_000 ? `${Math.floor(n / 1000) / 10}만`
-    : n < 100_000_000 ? `${Math.floor(n / 10_000)}만` : `${Math.floor(n / 100_000_000)}억`
-
 export function Calendar({ id }: { id: number }) {
   const path = `/customers/${id}/ledger`
   const [month, setMonth] = useState<string>()
@@ -61,14 +57,14 @@ export function Calendar({ id }: { id: number }) {
   const list = byDay.get(selected) ?? []
 
   return (
-    <>
+    <div className="panes">
       <section className="card wide">
         <div className="month">
           <button aria-label="이전 달" onClick={() => move(-1)}>‹</button>
           <h1>{y}년 {m}월</h1>
           <button aria-label="다음 달" disabled={data.month >= current} onClick={() => move(1)}>›</button>
         </div>
-        <p className="totals"><span>지출 <b>{won(data.expense)}</b></span><span>수입 <b>{won(data.income)}</b></span></p>
+        <p className="totals"><span>수입 <b className="income">{plus(data.income)}</b></span><span>지출 <b>{minus(data.expense)}</b></span></p>
         <div className="calendar">
           {[...'일월화수목금토'].map((w) => <span key={w}>{w}</span>)}
           {Array.from({ length: new Date(y, m, 0).getDate() }, (_, i) => {
@@ -91,7 +87,7 @@ export function Calendar({ id }: { id: number }) {
         </div>
       </section>
 
-      <section className="card">
+      <section className="card stick">
         <div className="row">
           <h2>{day(selected)}</h2>
           {!form && (
@@ -106,18 +102,18 @@ export function Calendar({ id }: { id: number }) {
               <p><b>{form.title}</b> {won(form.amount ?? 0)}<br /><small>카드 결제는 분류와 메모만 바꿀 수 있어요.</small></p>
             ) : (
               <>
-                <label>종류
-                  <select value={form.kind} onChange={(e) => {
-                    const kind = e.target.value as EntryKind
-                    setForm({ ...form, kind, category: CATEGORIES[kind][0] })
-                  }}><option value="EXPENSE">지출</option><option value="INCOME">수입</option></select>
-                </label>
+                <div className="switch" role="group" aria-label="종류">
+                  {KINDS.map(([kind, label]) => (
+                    <button key={kind} type="button" aria-pressed={form.kind === kind}
+                      onClick={() => setForm({ ...form, kind, category: CATEGORIES[kind][0] })}>{label}</button>
+                  ))}
+                </div>
                 <label>날짜
                   <input type="date" required max={data.today} value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} />
                 </label>
                 <label>금액 (원)<MoneyInput value={form.amount} onChange={(amount) => setForm({ ...form, amount })} /></label>
                 <label>내용
-                  <input required maxLength={60} placeholder="예: 시장에서 과일" value={form.title}
+                  <input required maxLength={60} placeholder={form.kind === 'INCOME' ? '예: 11월 월급' : '예: 시장에서 과일'} value={form.title}
                     onChange={(e) => setForm({ ...form, title: e.target.value })} />
                 </label>
               </>
@@ -142,20 +138,23 @@ export function Calendar({ id }: { id: number }) {
             </div>
           </form>
         )}
-        {!form && (list.length === 0 ? <p className="note">이날은 내역이 없어요.</p> : (
-          <ul className="tx">
-            {list.map((e) => (
-              <li key={e.source + e.id}>
-                <button className="item" disabled={e.source === 'SHARED'} onClick={() => edit(e)}
-                  aria-label={`${e.title} ${signed(e)}${e.source === 'SHARED' ? '' : ' 수정'}`}>
-                  <span><b>{e.title}</b><small>{e.source === 'MANUAL' ? '직접 적음' : e.at.slice(11, 16)} · {e.category}{e.memo && ` · ${e.memo}`}</small></span>
-                  <span className="num">{signed(e)}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        ))}
+        {!form && (list.length === 0 ? <p className="note">이날은 내역이 없어요.</p> : [...KINDS].reverse().map(([kind, label]) => total(list, kind) > 0 && (
+          <div className="stack kind" key={kind}>
+            <div className="row total"><h3>{label}</h3><b className={`num ${kind === 'INCOME' ? 'income' : ''}`}>{(kind === 'INCOME' ? plus : minus)(total(list, kind))}</b></div>
+            <ul className="tx">
+              {list.filter((e) => e.kind === kind).map((e) => (
+                <li key={e.source + e.id}>
+                  <button className="item" disabled={e.source === 'SHARED'} onClick={() => edit(e)}
+                    aria-label={`${e.title} ${signed(e)}${e.source === 'SHARED' ? '' : ' 수정'}`}>
+                    <span><b>{e.title}</b><small>{e.source === 'MANUAL' ? '직접 적음' : e.at.slice(11, 16)} · {e.category}{e.memo && ` · ${e.memo}`}</small></span>
+                    <span className={`num ${kind === 'INCOME' ? 'income' : ''}`}>{signed(e)}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )))}
       </section>
-    </>
+    </div>
   )
 }

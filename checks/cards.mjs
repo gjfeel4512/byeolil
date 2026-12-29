@@ -20,7 +20,7 @@ await pay(l, 50000, '검사게임'); await l.getByText('결제가 거절됐어�
 await par.getByText('거절: 한 달 한도 초과').first().waitFor(); await par.screenshot({ path: 'parent.png', fullPage: true })
 assert.equal(await B(l, '카드 사용 중지').count(), 0); assert.equal(await B(l, '연결 끝내기').count(), 0)
 await B(par, '한도 바꾸기').click(); await par.getByLabel('한 달 한도').fill('100000'); await B(par, '저장').click(); await par.getByText(/한도 100,000원/).waitFor()
-await l.goto(U + '/#calendar'); await l.getByRole('button', { name: /^11월 26일.*6,500원/ }).click(); await l.getByRole('button', { name: /골목분식 6,500원/ }).waitFor()
+await l.goto(U + '/#calendar'); await l.getByRole('button', { name: /^11월 26일.*6,500원/ }).click(); await l.getByRole('button', { name: /골목분식 −6,500원/ }).waitFor()
 // 연인
 const yu = await open(390, 844, '#cards', phone, 'yujin'), ja = await open(390, 844, '#cards', phone, 'jaemin')
 await yu.getByText('신재민님에게 받을 돈').waitFor(); await ja.getByText('오유진님에게 줄 돈').waitFor(); assert.equal(await yu.getByText('중지', { exact: false }).count(), 0)

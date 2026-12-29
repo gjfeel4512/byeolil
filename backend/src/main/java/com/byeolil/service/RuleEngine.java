@@ -94,7 +94,7 @@ public class RuleEngine {
         return t.occurredAt().getHour() < 5;
     }
 
-    private static long p95(List<Long> values) {
+    public static long p95(List<Long> values) {
         if (values.isEmpty()) {
             return 0;
         }

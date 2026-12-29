@@ -152,7 +152,7 @@ public class IngestController {
     @Transactional
     public Map<String, Integer> assets(@RequestBody AssetsIn in) {
         int accounts = in.accounts().stream().mapToInt(a -> money.insertIfAbsent(
-                new Account(0, a.customerId(), a.type(), a.name(), a.balance()))).sum();
+                Account.manual(0, a.customerId(), a.type(), a.name(), a.balance(), null, null, null))).sum();
         int budgets = in.budgets().stream().mapToInt(b -> money.insertBudget(b.customerId(), b.amount())).sum();
         return Map.of("accounts", accounts, "budgets", budgets);
     }

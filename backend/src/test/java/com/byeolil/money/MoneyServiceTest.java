@@ -79,9 +79,28 @@ class MoneyServiceTest {
         load();
         long id = money.of(1).accounts().get(0).id();
         assertThatThrownBy(() -> money.delete(2, id)).isInstanceOf(ApiException.class);
-        assertThatThrownBy(() -> money.edit(new Account(id, 2, Type.SAVING, "뺏기", 0))).isInstanceOf(ApiException.class);
-        assertThatThrownBy(() -> money.add(new Account(0, 1, Type.SAVING, "통장", 0))).isInstanceOf(ApiException.class);
+        assertThatThrownBy(() -> money.edit(Account.manual(id, 2, Type.SAVING, "뺏기", 0, null, null, null))).isInstanceOf(ApiException.class);
+        assertThatThrownBy(() -> money.add(Account.manual(0, 1, Type.SAVING, "통장", 0, null, null, null))).isInstanceOf(ApiException.class);
         assertThat(money.of(1).accounts()).hasSize(2);
+    }
+
+    @Test
+    void 자산_상세를_적을_수_있고_잔액이_바뀔_때만_기록이_남으며_다른_고객은_볼_수_없다() {
+        load();
+        long id = money.of(1).accounts().get(0).id();
+        var rate = new java.math.BigDecimal("3.50");
+        var end = LocalDate.of(2027, 3, 2);
+        money.edit(Account.manual(id, 1, Type.SAVING, "통장", 300, "별빛은행", rate, end));
+        assertThat(money.changes(1, id)).isEmpty();
+        money.edit(Account.manual(id, 1, Type.SAVING, "통장", 700, "별빛은행", rate, end));
+        assertThat(money.of(1).accounts().get(0)).isEqualTo(Account.manual(id, 1, Type.SAVING, "통장", 700, "별빛은행", rate, end));
+        assertThat(money.changes(1, id)).singleElement().satisfies(c -> {
+            assertThat(c.before()).isEqualTo(300);
+            assertThat(c.after()).isEqualTo(700);
+        });
+        assertThatThrownBy(() -> money.changes(2, id)).isInstanceOf(ApiException.class);
+        money.delete(1, id);
+        assertThat(money.of(1).accounts()).hasSize(1);
     }
 
     private static Entry manual(long id, Entry.Kind kind, String date, long amount) {
@@ -94,6 +113,8 @@ class MoneyServiceTest {
         ledger.add(1, manual(0, Entry.Kind.EXPENSE, "2026-09-21", 2_000));
         ledger.add(1, manual(0, Entry.Kind.INCOME, "2026-09-10", 50_000));
         assertThat(money.of(1).spent()).isEqualTo(12_000);
+        assertThat(money.of(1).income()).isEqualTo(50_000);
+        assertThat(money.of(1).months()).extracting("income").endsWith(0L, 50_000L);
         var m = ledger.month(1, null);
         assertThat(m.expense()).isEqualTo(12_000);
         assertThat(m.income()).isEqualTo(50_000);

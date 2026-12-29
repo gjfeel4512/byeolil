@@ -198,4 +198,15 @@ class AgentServiceTest {
             assertThat(ask(q, say("모델")).text()).as(q).isEqualTo("모델");
         }
     }
+
+    @Test
+    void 사기로_보이는_말은_모델을_거치지_않고_112를_안내한다() {
+        for (String q : List.of("검찰이라면서 안전계좌로 돈을 보내래", "아들이 상품권 사서 번호 보내 달래", "모르는 사람이 돈을 입금했어",
+                "카드 비밀번호 알려 달래", "보이스피싱 당한 것 같아", "원격 앱을 설치하래")) {
+            assertThat(ask(q).actions()).as(q).contains(Action.CALL_112, Action.HELP);
+        }
+        for (String q : List.of("은행에 얼마 있어?", "상품권 산 적 있어?", "이번 달에 들어온 돈 알려줘", "비밀번호 바꿔줘", "엄마한테 돈 보냈어")) {
+            assertThat(ask(q, say("네")).actions()).as(q).doesNotContain(Action.CALL_112);
+        }
+    }
 }

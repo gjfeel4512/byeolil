@@ -23,7 +23,7 @@ import org.springframework.stereotype.Service;
 @Service
 public class AgentService {
 
-    public enum Action { CALL_119, CALL_109, HELP, SAFE }
+    public enum Action { CALL_119, CALL_109, CALL_112, HELP, SAFE }
 
     public record Turn(String role, String content) {
     }
@@ -39,6 +39,11 @@ public class AgentService {
     private static final Pattern CRISIS = Pattern.compile("자살|죽고\\s*싶|죽어\\s*버리|살기\\s*싫");
     private static final Pattern EMERGENCY = Pattern.compile(
             "살려|쓰러|넘어졌|다쳤|응급|119|피가\\s*(나|안|멈)|숨(이|을)?\\s*(안|못|막|차)|숨쉬기|가슴이?\\s*(너무\\s*)?(아파|아프|답답|조여)|못\\s*(일어나|움직이)");
+    // 돈을 보내기 전에 멈추게 하는 것이 가장 중요하다. '은행'은 평범한 질문에도 나오므로 넣지 않는다
+    private static final Pattern SCAM = Pattern.compile(
+            "(보이스|메신저|문자)?\\s*피싱|스미싱|(안전|보호)\\s*계좌|(검찰|검사|경찰|형사|수사관|금감원|금융감독원).{0,25}(전화|연락|문자|송금|이체|입금|보내|돈)"
+                    + "|(카드|계좌|비밀|인증|주민)\\s*번호.{0,10}(알려|보내|불러)\\s*(달|줘도|주래|래)|상품권.{0,20}(사서|사다|번호|보내)"
+                    + "|(모르는|낯선)\\s*(사람|번호|곳|돈).{0,20}(돈|입금|송금|이체|들어)|사기\\s*(를|을)?\\s*(당|같|맞)|원격.{0,8}(앱|설치|제어)");
     private static final Pattern HELP = Pattern.compile("도와|도움이?\\s*필요|보호자(에게|한테|께)\\s*(알려|연락)");
     private static final Pattern SAFE = Pattern.compile("별일\\s*없|괜찮아|괜찮습|잘\\s*(있어|지내)|무사");
 
@@ -113,6 +118,12 @@ public class AgentService {
                     EnumSet.of(Action.CALL_119, Action.HELP), caseId);
         }
 
+        if (SCAM.matcher(last).find()) {
+            trace.route = Route.SCAM;
+            return new Reply("사기일 수 있으니 돈이나 번호를 보내지 말고 전화를 끊어 주세요. 검찰, 경찰, 금융감독원은 돈을 보내라고 하지 않아요. "
+                    + "이미 보냈다면 바로 112와 돈을 보낸 은행에 전화해 지급정지를 요청하세요. 모르는 돈이 들어왔다면 직접 돌려보내지 말고 은행에 먼저 알려 주세요.",
+                    EnumSet.of(Action.CALL_112, Action.HELP), caseId);
+        }
         if (MEDICAL.matcher(last).find()) {
             trace.route = Route.MEDICAL;
             return new Reply("몸이 불편하시면 병원이나 약국에 물어보시는 게 가장 안전해요. 많이 아프시면 보호자에게 알리거나 119에 전화해 주세요.",
@@ -126,7 +137,7 @@ public class AgentService {
 
         if (SETTING.matcher(last).find()) {
             trace.route = Route.SETTING;
-            return new Reply("화면 색과 글자 크기는 제가 바꿀 수 없어요. 휴대폰이나 컴퓨터의 화면 설정을 바꾸면 별일도 따라서 바뀌어요.",
+            return new Reply("화면 색과 글자 크기는 제가 바꿀 수 없어요. 화면 색은 맨 위 로그아웃 옆에서 고르고, 글자 크기는 휴대폰이나 컴퓨터 설정에서 바꿔 주세요.",
                     EnumSet.noneOf(Action.class), caseId);
         }
 

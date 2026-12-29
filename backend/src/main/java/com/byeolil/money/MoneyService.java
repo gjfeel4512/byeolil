@@ -25,11 +25,11 @@ public class MoneyService {
     public record Category(String name, long amount) {
     }
 
-    public record Month(YearMonth month, long amount) {
+    public record Month(YearMonth month, long amount, long income) {
     }
 
     /** previousSpent는 지난달 1일부터 같은 날짜, 같은 시각까지의 합계라 이번 달과 바로 비교할 수 있다. */
-    public record Money(LocalDateTime now, List<Account> accounts, long assets, long debts, long net, long spent,
+    public record Money(LocalDateTime now, List<Account> accounts, long assets, long debts, long net, long spent, long income,
                         long previousSpent, Long budget, List<Category> categories, List<Month> months, List<Entry> recent) {
     }
 
@@ -53,10 +53,10 @@ public class MoneyService {
         List<Entry> all = ledger.between(customerId, first.atStartOfDay(), current.plusMonths(1).atDay(1).atStartOfDay());
         List<Entry> history = all.stream().filter(e -> e.kind() == Entry.Kind.EXPENSE).toList();
 
-        Map<YearMonth, Long> byMonth = history.stream().collect(Collectors.groupingBy(
-                t -> YearMonth.from(t.at()), Collectors.summingLong(Entry::amount)));
+        Map<YearMonth, Long> byMonth = byMonth(all, Entry.Kind.EXPENSE);
+        Map<YearMonth, Long> incomes = byMonth(all, Entry.Kind.INCOME);
         List<Month> months = IntStream.range(0, MONTHS).mapToObj(i -> current.minusMonths(MONTHS - 1L - i))
-                .map(m -> new Month(m, byMonth.getOrDefault(m, 0L))).toList();
+                .map(m -> new Month(m, byMonth.getOrDefault(m, 0L), incomes.getOrDefault(m, 0L))).toList();
         List<Category> categories = history.stream().filter(t -> YearMonth.from(t.at()).equals(current))
                 .collect(Collectors.groupingBy(Entry::category, Collectors.summingLong(Entry::amount)))
                 .entrySet().stream().map(e -> new Category(e.getKey(), e.getValue()))
@@ -68,8 +68,8 @@ public class MoneyService {
         List<Account> accounts = money.accounts(customerId);
         long debts = accounts.stream().filter(a -> a.type() == Account.Type.LOAN).mapToLong(Account::balance).sum();
         long assets = accounts.stream().mapToLong(Account::balance).sum() - debts;
-        return new Money(now, accounts, assets, debts, assets - debts, byMonth.getOrDefault(current, 0L), previous,
-                money.budget(customerId), categories, months,
+        return new Money(now, accounts, assets, debts, assets - debts, byMonth.getOrDefault(current, 0L),
+                incomes.getOrDefault(current, 0L), previous, money.budget(customerId), categories, months,
                 all.stream().limit(5).toList());
     }
 
@@ -89,9 +89,25 @@ public class MoneyService {
         require(a.customerId());
         customers.lock(a.customerId());
         requireUniqueName(a);
-        if (money.update(a) == 0) {
-            throw ApiException.notFound("자산을 찾을 수 없습니다.");
+        Account old = own(a.customerId(), a.id());
+        if (old.bankCode() != null) {
+            throw ApiException.conflict("은행에서 불러온 자산은 고칠 수 없습니다. 연결을 끊으면 직접 고칠 수 있습니다.");
         }
+        replace(old, a);
+    }
+
+    /** 자산을 새 값으로 바꾸고, 잔액이 달라졌으면 기록을 남긴다. */
+    @Transactional
+    public void replace(Account old, Account a) {
+        money.update(a);
+        if (old.balance() != a.balance()) {
+            money.insertChange(a.id(), simulation.now(), old.balance(), a.balance());
+        }
+    }
+
+    /** 잔액을 고친 기록. 최근 것부터 10개. */
+    public List<Account.Change> changes(long customerId, long id) {
+        return money.changes(own(customerId, id).id());
     }
 
     public void delete(long customerId, long id) {
@@ -107,6 +123,16 @@ public class MoneyService {
         if (money.updateBudget(customerId, amount) == 0) {
             money.insertBudget(customerId, amount);
         }
+    }
+
+    private static Map<YearMonth, Long> byMonth(List<Entry> list, Entry.Kind kind) {
+        return list.stream().filter(e -> e.kind() == kind)
+                .collect(Collectors.groupingBy(e -> YearMonth.from(e.at()), Collectors.summingLong(Entry::amount)));
+    }
+
+    private Account own(long customerId, long id) {
+        return money.accounts(customerId).stream().filter(a -> a.id() == id).findFirst()
+                .orElseThrow(() -> ApiException.notFound("자산을 찾을 수 없습니다."));
     }
 
     private void requireUniqueName(Account a) {

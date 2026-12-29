@@ -41,13 +41,25 @@ export type Entry = {
   source: 'CARD' | 'MANUAL' | 'SHARED'; id: number; kind: EntryKind; at: string; amount: number; category: string; title: string; memo: string | null
 }
 export type LedgerMonth = { month: string; today: string; expense: number; income: number; entries: Entry[] }
+export type RiskStatus = 'OPEN' | 'SAFE' | 'SUSPECT'
+export type RiskAlert = { key: string; entry: Entry; reasons: string[]; advice: string; status: RiskStatus }
 export type AccountType = 'CHECKING' | 'SAVING' | 'INVEST' | 'LOAN'
-export type Account = { id: number; customerId: number; type: AccountType; name: string; balance: number }
-export type Money = {
-  now: string; accounts: Account[]; assets: number; debts: number; net: number; spent: number; previousSpent: number
-  budget: number | null; categories: { name: string; amount: number }[]; months: { month: string; amount: number }[]; recent: Entry[]
+export type Account = {
+  id: number; customerId: number; type: AccountType; name: string; balance: number
+  institution: string | null; rate: number | null; maturesOn: string | null
+  bankCode: string | null; bankKey: string | null; syncedAt: string | null
 }
-export type Route = 'CRISIS' | 'EMERGENCY' | 'MEDICAL' | 'INVEST' | 'SETTING' | 'OUTSIDE' | 'SHORT' | 'MODEL' | 'FAILED'
+export type BankStatus = { code: string; name: string; linked: number; syncedAt: string | null }
+/** available이 false면 은행이 금액을 알려 주지 않는 상품이다. */
+export type BankProduct = {
+  key: string; type: AccountType; name: string; balance: number | null; rate: number | null; maturesOn: string | null; available: boolean
+}
+export type AccountChange = { at: string; before: number; after: number }
+export type Money = {
+  now: string; accounts: Account[]; assets: number; debts: number; net: number; spent: number; income: number; previousSpent: number
+  budget: number | null; categories: { name: string; amount: number }[]; months: { month: string; amount: number; income: number }[]; recent: Entry[]
+}
+export type Route = 'CRISIS' | 'EMERGENCY' | 'SCAM' | 'MEDICAL' | 'INVEST' | 'SETTING' | 'OUTSIDE' | 'SHORT' | 'MODEL' | 'FAILED'
 export type AgentLogs = {
   stats: { route: Route; count: number; avgMillis: number }[]
   rows: { id: number; conversation: string; askedAt: string; question: string; answer: string; route: Route; tools: string; actions: string; millis: number }[]
@@ -64,7 +76,7 @@ export type SharedCard = {
   settlement: { amount: number; receive: boolean; count: number } | null
 }
 export type CardOverview = { minor: boolean; cards: SharedCard[] }
-export type AgentAction = 'CALL_119' | 'CALL_109' | 'HELP' | 'SAFE'
+export type AgentAction = 'CALL_119' | 'CALL_109' | 'CALL_112' | 'HELP' | 'SAFE'
 export type AgentReply = { text: string; actions: AgentAction[]; caseId: number | null }
 
 /** 로그인이 풀렸을 때 App에 알리는 이벤트 */

@@ -15,9 +15,9 @@ export function CareCard({ data, reload }: { data: Summary; reload: () => Promis
     : quiet ? '아직 결제가 없어요' : '오늘도 별일 없어요'
 
   return (
-    <section className={`hero ${tone}`}>
+    <section className={`hero ${tone} ${c ? 'asking' : ''}`}>
       <div className="hero-head">
-        <Byeol mood={notified ? 'alert' : c || quiet ? 'worry' : 'happy'} size={76} />
+        <Byeol mood={notified ? 'alert' : c || quiet ? 'worry' : 'happy'} size={c ? 112 : 76} />
         <div>
           <h1>{title}</h1>
           <p>

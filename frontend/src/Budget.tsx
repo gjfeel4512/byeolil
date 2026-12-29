@@ -6,6 +6,7 @@ export function Budget({ money }: { money: Money }) {
   const { spent, previousSpent, budget } = money
   const diff = spent - previousSpent
   const over = budget !== null && spent > budget
+  if (spent === 0 && previousSpent === 0 && budget === null) return <p>이번 달 지출이 아직 없어요.</p>
   return (
     <>
       <p className="amount">{won(spent)}</p>
